@@ -51,4 +51,17 @@ function renderCart(){let items=Object.entries(cart);let el=document.getElementB
 function show(page){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(page).classList.remove('hide');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='cart')renderCart();window.scrollTo({top:0,behavior:'smooth'})}
 function addProduct(){let n=document.getElementById('newName').value.trim(),p=Number(document.getElementById('newPrice').value),c=document.getElementById('newCat').value;if(!n||p<=0){alert('Enter a product name and valid price.');return}products.unshift({id:Math.max(...products.map(x=>x.id))+1,n,p,c,e:'🛍️',s:'Your demo store'});alert('Product added to the local preview catalogue.');document.getElementById('newName').value='';document.getElementById('newPrice').value='';show('home');renderProducts()}
 renderProducts();
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://nyauljksqpskfnjsdkbm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dXtmBubp9vmGPHxYi292Zg_g2ss182Z";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+window.cheapmartSupabase = supabaseClient;
+</script>
 </script></body></html>
