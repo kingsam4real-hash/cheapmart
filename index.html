@@ -381,6 +381,31 @@ function updateCount(){
   document.getElementById('cartCount').textContent =
     Object.values(cart).reduce((a,b) => a+b, 0);
 }
+  async function loadSavedCart(){
+  const { data: { user } } =
+    await window.cheapmartSupabase.auth.getUser();
+
+  if (!user) return;
+
+  const { data, error } =
+    await window.cheapmartSupabase
+      .from('cart_items')
+      .select('product_id, quantity')
+      .eq('customer_id', user.id);
+
+  if (error) {
+    console.error('Cart loading error:', error);
+    return;
+  }
+
+  cart = {};
+
+  (data || []).forEach(item => {
+    cart[item.product_id] = item.quantity;
+  });
+
+  updateCount();
+}
 
 function renderCart(){
   const items = Object.entries(cart);
