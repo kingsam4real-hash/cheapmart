@@ -272,38 +272,48 @@ footer b{color:var(--lime)}
 </footer>
 
 <script>
-const products=[
-{id:1,n:'Wireless Bluetooth Earbuds',p:18500,c:'Electronics',e:'🎧',s:'Tech Corner'},
-{id:2,n:'Classic Everyday Sneakers',p:24500,c:'Fashion',e:'👟',s:'Urban Finds'},
-{id:3,n:'Stainless Kitchen Set',p:12000,c:'Home',e:'🍳',s:'Ada Home Store'},
-{id:4,n:'Glow Care Beauty Kit',p:9800,c:'Beauty',e:'🧴',s:'Glow Essentials'},
-{id:5,n:'Smart LED Desk Lamp',p:14500,c:'Home',e:'💡',s:'Bright Living'},
-{id:6,n:'Everyday Cotton T-Shirt',p:7500,c:'Fashion',e:'👕',s:'WearWell NG'},
-{id:7,n:'Portable Power Bank',p:22000,c:'Electronics',e:'🔋',s:'Tech Corner'},
-{id:8,n:'Premium Rice Pack',p:18500,c:'Food',e:'🍚',s:'Fresh Basket'}
-];
+let products=[];
 
 let category='All',cart={};
 
 const money=n=>'₦'+Number(n).toLocaleString('en-NG');
+function async function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '<p>Loading products...</p>';
 
-function renderProducts(){
-  let q=(document.getElementById('search')?.value||'').toLowerCase();
-  let list=products.filter(x=>
-    (category==='All'||x.c===category)&&
-    (x.n.toLowerCase().includes(q)||x.c.toLowerCase().includes(q))
+  const { data, error } = await window.cheapmartSupabase
+    .from('products')
+    .select('id, name, description, price, stock, seller_id')
+    .order('created_at', { ascending: false });
+
+  if(error){
+    grid.innerHTML = '<p>Unable to load products. Please refresh.</p>';
+    console.error(error);
+    return;
+  }
+
+  products = data || [];
+
+  const q = (document.getElementById('search')?.value || '').toLowerCase();
+
+  const list = products.filter(x =>
+    x.name.toLowerCase().includes(q) ||
+    (x.description || '').toLowerCase().includes(q)
   );
-  document.getElementById('productGrid').innerHTML=list.map(x=>
-    `<article class="card">
-      <div class="photo">${x.e}</div>
+
+  grid.innerHTML = list.map(x => `
+    <article class="card">
+      <div class="photo">🛍️</div>
       <div class="info">
-        <h3>${x.n}</h3>
-        <div class="price">${money(x.p)}</div>
-        <div class="seller">Sold by ${x.s}</div>
-        <button class="add" onclick="addCart(${x.id})">Add to cart</button>
+        <h3>${x.name}</h3>
+        <p>${x.description || ''}</p>
+        <div class="price">${money(x.price)}</div>
+        <div class="seller">Sold by CheapMart seller</div>
+        <p>Stock: ${x.stock}</p>
+        <button class="add" onclick="addCart('${x.id}')">Add to cart</button>
       </div>
-    </article>`
-  ).join('')||'<p>No matching products found.</p>';
+    </article>
+  `).join('') || '<p>No matching products found.</p>';
 }
 
 function setCat(c){
