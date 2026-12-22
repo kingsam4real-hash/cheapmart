@@ -321,22 +321,60 @@ function setCat(c){
   renderProducts();
 }
 
-function addCart(id){
+async function addCart(id){
   const product = products.find(p => p.id === id);
 
   if (!product) {
-    alert('Product not found. Please refresh.');
+    alert('Product not found.');
     return;
   }
 
-  if (cart[id] >= product.stock) {
-    alert('Sorry, available stock limit reached.');
+  const { data: { user } } =
+    await window.cheapmartSupabase.auth.getUser();
+
+  if (!user) {
+    alert('Please sign in before adding products to your saved cart.');
     return;
   }
 
-  cart[id] = (cart[id] || 0) + 1;
+  const { data: existing, error: fetchError } =
+    await window.cheapmartSupabase
+      .from('cart_items')
+      .select('quantity')
+      .eq('customer_id', user.id)
+      .eq('product_id', id)
+      .maybeSingle();
+
+  if (fetchError) {
+    alert('Could not check your cart: ' + fetchError.message);
+    return;
+  }
+
+  const quantity = (existing?.quantity || 0) + 1;
+
+  if (quantity > product.stock) {
+    alert('Available stock limit reached.');
+    return;
+  }
+
+  const { error } = await window.cheapmartSupabase
+    .from('cart_items')
+    .upsert({
+      customer_id: user.id,
+      product_id: id,
+      quantity: quantity
+    }, {
+      onConflict: 'customer_id,product_id'
+    });
+
+  if (error) {
+    alert('Could not save item: ' + error.message);
+    return;
+  }
+
+  cart[id] = quantity;
   updateCount();
-  alert(product.name + ' added to your cart!');
+  alert(product.name + ' saved to your cart!');
 }
 
 function updateCount(){
