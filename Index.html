@@ -1,47 +1,232 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b22">
 <title>CheapMart — More Choice. Better Prices.</title>
+
 <style>
 :root{--green:#123d2d;--green2:#1b6b49;--lime:#c9f05b;--ink:#17211c;--muted:#68756e;--bg:#f5f7f3;--line:#e5eae5;--white:#fff;--orange:#ffb547}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.top{background:var(--green);color:#fff;padding:12px max(18px,calc((100% - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;font-size:25px;letter-spacing:-1px}.brand span{color:var(--lime)}.top small{color:#d5e5db}.wrap{max-width:1160px;margin:auto;padding:0 18px}.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}.nav button,.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--ink)}.nav button.active{background:var(--green);color:white}.search{flex:1;min-width:190px;display:flex}.search input{width:100%;border:1px solid var(--line);border-radius:12px 0 0 12px;padding:12px}.search button{background:var(--lime);padding:0 17px;border-radius:0 12px 12px 0;font-weight:800}.hero{background:linear-gradient(115deg,#123d2d,#26754d);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;margin:8px 0 24px;overflow:hidden}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.02;margin:8px 0 12px;letter-spacing:-1.8px}.hero p{color:#d9e9df;max-width:490px}.hero .cta{background:var(--lime);color:#17211c;padding:12px 18px;border-radius:10px;font-weight:850;margin-top:8px}.hero-art{font-size:90px;text-align:center;filter:drop-shadow(0 12px 12px #0018)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px}.sectionhead h2{margin:0;font-size:22px}.muted{color:var(--muted)}.cats{display:flex;gap:9px;overflow:auto;padding:2px 0 8px}.cats button{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.photo{height:145px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#edf5e9,#dcebdc)}.info{padding:12px}.info h3{font-size:15px;margin:0 0 5px}.price{font-weight:900;font-size:18px;color:var(--green)}.seller{font-size:12px;color:var(--muted);margin:3px 0 10px}.add{background:var(--green);color:#fff;border-radius:9px;padding:9px 12px;width:100%;font-weight:750}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2,.panel h3{margin-top:0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.btn{background:var(--green);color:#fff;padding:11px 15px;border-radius:10px;font-weight:750}.btn.light{background:#eef4ee;color:var(--green)}.btn.lime{background:var(--lime);color:#18231b}.field{display:grid;gap:5px;margin:10px 0}.field input,.field select{padding:11px;border:1px solid #d9e1da;border-radius:9px;width:100%;background:#fff}.tabs{display:flex;gap:8px;flex-wrap:wrap}.notice{background:#fff8e8;border:1px solid #f2dfb5;color:#73521a;padding:12px;border-radius:10px;margin:14px 0;font-size:13px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f3f7f2;border-radius:12px;padding:14px}.stat b{display:block;font-size:22px;color:var(--green)}.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}footer{margin-top:35px;background:#102b22;color:#d7e6dc;padding:25px 18px;text-align:center}footer b{color:var(--lime)}.hide{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.top{background:var(--green);color:#fff;padding:12px max(18px,calc((100% - 1160px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;font-size:25px;letter-spacing:-1px}
+.brand span{color:var(--lime)}
+.top small{color:#d5e5db}
+.wrap{max-width:1160px;margin:auto;padding:0 18px}
+.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.nav button,.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--ink)}
+.nav button.active{background:var(--green);color:white}
+.search{flex:1;min-width:190px;display:flex}
+.search input{width:100%;border:1px solid var(--line);border-radius:12px 0 0 12px;padding:12px}
+.search button{background:var(--lime);padding:0 17px;border-radius:0 12px 12px 0;font-weight:800}
+.hero{background:linear-gradient(115deg,#123d2d,#26754d);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;margin:8px 0 24px;overflow:hidden}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.02;margin:8px 0 12px;letter-spacing:-1.8px}
+.hero p{color:#d9e9df;max-width:490px}
+.hero .cta{background:var(--lime);color:#17211c;padding:12px 18px;border-radius:10px;font-weight:850;margin-top:8px}
+.hero-art{font-size:90px;text-align:center;filter:drop-shadow(0 12px 12px #0018)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px}
+.sectionhead h2{margin:0;font-size:22px}
+.muted{color:var(--muted)}
+.cats{display:flex;gap:9px;overflow:auto;padding:2px 0 8px}
+.cats button{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.photo{height:145px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#edf5e9,#dcebdc)}
+.info{padding:12px}
+.info h3{font-size:15px;margin:0 0 5px}
+.price{font-weight:900;font-size:18px;color:var(--green)}
+.seller{font-size:12px;color:var(--muted);margin:3px 0 10px}
+.add{background:var(--green);color:#fff;border-radius:9px;padding:9px 12px;width:100%;font-weight:750}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.panel h2,.panel h3{margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.btn{background:var(--green);color:#fff;padding:11px 15px;border-radius:10px;font-weight:750}
+.btn.light{background:#eef4ee;color:var(--green)}
+.btn.lime{background:var(--lime);color:#18231b}
+.field{display:grid;gap:5px;margin:10px 0}
+.field input,.field select{padding:11px;border:1px solid #d9e1da;border-radius:9px;width:100%;background:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:#fff8e8;border:1px solid #f2dfb5;color:#73521a;padding:12px;border-radius:10px;margin:14px 0;font-size:13px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f3f7f2;border-radius:12px;padding:14px}
+.stat b{display:block;font-size:22px;color:var(--green)}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+footer{margin-top:35px;background:#102b22;color:#d7e6dc;padding:25px 18px;text-align:center}
+footer b{color:var(--lime)}
+.hide{display:none!important}
+#customer-auth{padding:25px;max-width:450px;margin:30px auto;background:#fff;border-radius:12px;color:#17211c}
+#customer-auth input{width:100%;padding:12px;margin:8px 0;border:1px solid #d9e1da;border-radius:9px}
+#customer-auth button{width:100%;padding:14px;background:#1b6b49;color:white;border-radius:8px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding:23px}.hero-art{display:none}.statgrid{grid-template-columns:1fr 1fr}.top small{display:none}}
 @media(max-width:390px){.grid{gap:9px}.photo{height:115px}.info{padding:9px}.brand{font-size:22px}}
-</style></head>
+</style>
+</head>
+
 <body>
-<header class="top"><div class="brand">Cheap<span>Mart</span></div><small>More Choice. Better Prices.</small><button class="pill" onclick="show('cart')">🛒 Cart <b id="cartCount">0</b></button></header>
+<header class="top">
+  <div class="brand">Cheap<span>Mart</span></div>
+  <small>More Choice. Better Prices.</small>
+  <button class="pill" onclick="show('cart')">🛒 Cart <b id="cartCount">0</b></button>
+</header>
+
 <main class="wrap">
+
 <nav class="nav">
-<button class="active" data-page="home" onclick="show('home')">Home</button>
-<button data-page="seller" onclick="show('seller')">Become a seller</button>
-<button data-page="sellerdash" onclick="show('sellerdash')">Seller area</button>
-<button data-page="admin" onclick="show('admin')">Admin demo</button>
-<div class="search"><input id="search" placeholder="Search products..." oninput="renderProducts()"><button onclick="renderProducts()">Search</button></div>
+  <button class="active" data-page="home" onclick="show('home')">Home</button>
+  <button data-page="customer-auth" onclick="show('customer-auth')">Create Account</button>
+  <button data-page="seller" onclick="show('seller')">Become a seller</button>
+  <button data-page="sellerdash" onclick="show('sellerdash')">Seller area</button>
+  <button data-page="admin" onclick="show('admin')">Admin demo</button>
+  <div class="search">
+    <input id="search" placeholder="Search products..." oninput="renderProducts()">
+    <button onclick="renderProducts()">Search</button>
+  </div>
 </nav>
+
 <section id="home">
-<div class="hero"><div><div style="color:var(--lime);font-weight:800">WELCOME TO CHEAPMART</div><h1>Great finds.<br>Better prices.</h1><p>Discover everyday essentials, electronics, fashion and more from independent sellers across Nigeria.</p><button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore products ↓</button></div><div class="hero-art">🛍️📦</div></div>
-<div class="sectionhead"><h2>Shop by category</h2><span class="muted">Find what you need</span></div>
-<div class="cats"><button onclick="setCat('All')">✨ All</button><button onclick="setCat('Electronics')">📱 Electronics</button><button onclick="setCat('Fashion')">👕 Fashion</button><button onclick="setCat('Home')">🏠 Home</button><button onclick="setCat('Beauty')">💄 Beauty</button><button onclick="setCat('Food')">🍚 Food</button></div>
-<div class="sectionhead" id="products"><h2>Popular products</h2><span class="muted">Demo catalogue</span></div><div class="grid" id="productGrid"></div>
+  <div class="hero">
+    <div>
+      <div style="color:var(--lime);font-weight:800">WELCOME TO CHEAPMART</div>
+      <h1>Great finds.<br>Better prices.</h1>
+      <p>Discover everyday essentials, electronics, fashion and more from independent sellers across Nigeria.</p>
+      <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore products ↓</button>
+    </div>
+    <div class="hero-art">🛍️📦</div>
+  </div>
+
+  <div class="sectionhead">
+    <h2>Shop by category</h2>
+    <span class="muted">Find what you need</span>
+  </div>
+
+  <div class="cats">
+    <button onclick="setCat('All')">✨ All</button>
+    <button onclick="setCat('Electronics')">📱 Electronics</button>
+    <button onclick="setCat('Fashion')">👕 Fashion</button>
+    <button onclick="setCat('Home')">🏠 Home</button>
+    <button onclick="setCat('Beauty')">💄 Beauty</button>
+    <button onclick="setCat('Food')">🍚 Food</button>
+  </div>
+
+  <div class="sectionhead" id="products">
+    <h2>Popular products</h2>
+    <span class="muted">Demo catalogue</span>
+  </div>
+  <div class="grid" id="productGrid"></div>
 </section>
-<section id="cart" class="hide"><div class="sectionhead"><h2>Your shopping cart</h2><button class="btn light" onclick="show('home')">Continue shopping</button></div><div class="panel" id="cartBody"></div></section>
-<section id="seller" class="hide"><div class="panel"><h2>Start selling on CheapMart</h2><p class="muted">Seller registration is free in our proposed marketplace model.</p><div class="notice">Demo form only: this prototype does not create a real seller account or submit personal information to a server.</div><div class="field"><label>Business or store name</label><input placeholder="e.g. Ada's Home Store"></div><div class="field"><label>Your name</label><input placeholder="Full name"></div><div class="field"><label>Email or phone</label><input placeholder="Email address or phone number"></div><div class="field"><label>Product category</label><select><option>Choose a category</option><option>Electronics</option><option>Fashion</option><option>Home</option><option>Beauty</option><option>Food</option></select></div><button class="btn" onclick="alert('This is a visual prototype. Real seller registration will be connected after backend setup.')">Submit seller interest</button></div></section>
-<section id="sellerdash" class="hide"><div class="sectionhead"><h2>Seller dashboard</h2><span class="pill">Sample seller view</span></div><div class="notice">Demo dashboard with sample figures. No real seller account, product upload or order processing is connected yet.</div><div class="statgrid"><div class="stat">Products<b>12</b></div><div class="stat">Orders<b>8</b></div><div class="stat">Sales<b>₦186,000</b></div></div><div class="panel"><h3>Add a product (demo)</h3><div class="field"><label>Product name</label><input id="newName" placeholder="Product name"></div><div class="field"><label>Price (₦)</label><input id="newPrice" type="number" placeholder="e.g. 15000"></div><div class="field"><label>Category</label><select id="newCat"><option>Electronics</option><option>Fashion</option><option>Home</option><option>Beauty</option><option>Food</option></select></div><button class="btn" onclick="addProduct()">Preview product</button></div><div class="panel"><h3>Recent orders</h3><p>CM-1008 · Wireless earbuds · Awaiting fulfilment</p><p>CM-1007 · Kitchen storage set · Shipped</p><p>CM-1006 · Cotton T-shirt · Delivered</p></div></section>
-<section id="admin" class="hide"><div class="sectionhead"><h2>CheapMart admin overview</h2><span class="pill">Demo only</span></div><div class="notice">Illustrative admin screen. It is not protected by real administrator authentication and must not be used to manage live transactions.</div><div class="statgrid"><div class="stat">Registered sellers<b>24</b></div><div class="stat">Listed products<b>318</b></div><div class="stat">Demo orders<b>76</b></div></div><div class="panel"><h3>Marketplace commission model</h3><p>Proposed commission: <b>5%</b> of eligible completed sales.</p><p class="muted">Example: a ₦20,000 completed sale generates ₦1,000 gross marketplace commission before payment, refund, tax or operating costs.</p></div><div class="panel"><h3>Admin checklist</h3><p>✓ Review seller applications</p><p>✓ Moderate product listings</p><p>✓ Monitor orders and disputes</p><p>○ Configure verified payment provider and split settlement</p></div></section>
-  <section id="customer-auth" class="hide" style="padding:25px;max-width:450px;margin:30px auto;background:#fff;border-radius:12px;color:#17211c;">style="padding:25px;max-width:450px;margin:30px auto;background:#fff;border-radius:12px;color:#17211c;">
+
+<section id="cart" class="hide">
+  <div class="sectionhead">
+    <h2>Your shopping cart</h2>
+    <button class="btn light" onclick="show('home')">Continue shopping</button>
+  </div>
+  <div class="panel" id="cartBody"></div>
+</section>
+
+<section id="seller" class="hide">
+  <div class="panel">
+    <h2>Start selling on CheapMart</h2>
+    <p class="muted">Seller registration is free in our proposed marketplace model.</p>
+    <div class="notice">Demo form only: real seller registration is not connected yet.</div>
+    <div class="field"><label>Business or store name</label><input placeholder="e.g. Ada's Home Store"></div>
+    <div class="field"><label>Your name</label><input placeholder="Full name"></div>
+    <div class="field"><label>Email or phone</label><input placeholder="Email address or phone number"></div>
+    <div class="field">
+      <label>Product category</label>
+      <select>
+        <option>Choose a category</option>
+        <option>Electronics</option>
+        <option>Fashion</option>
+        <option>Home</option>
+        <option>Beauty</option>
+        <option>Food</option>
+      </select>
+    </div>
+    <button class="btn" onclick="alert('This is a visual prototype. Real seller registration will be connected later.')">Submit seller interest</button>
+  </div>
+</section>
+
+<section id="sellerdash" class="hide">
+  <div class="sectionhead">
+    <h2>Seller dashboard</h2>
+    <span class="pill">Sample seller view</span>
+  </div>
+  <div class="notice">Demo dashboard with sample figures. No real seller account, product upload or order processing is connected yet.</div>
+  <div class="statgrid">
+    <div class="stat">Products<b>12</b></div>
+    <div class="stat">Orders<b>8</b></div>
+    <div class="stat">Sales<b>₦186,000</b></div>
+  </div>
+  <div class="panel">
+    <h3>Add a product (demo)</h3>
+    <div class="field"><label>Product name</label><input id="newName" placeholder="Product name"></div>
+    <div class="field"><label>Price (₦)</label><input id="newPrice" type="number" placeholder="e.g. 15000"></div>
+    <div class="field">
+      <label>Category</label>
+      <select id="newCat">
+        <option>Electronics</option><option>Fashion</option><option>Home</option><option>Beauty</option><option>Food</option>
+      </select>
+    </div>
+    <button class="btn" onclick="addProduct()">Preview product</button>
+  </div>
+  <div class="panel">
+    <h3>Recent orders</h3>
+    <p>CM-1008 · Wireless earbuds · Awaiting fulfilment</p>
+    <p>CM-1007 · Kitchen storage set · Shipped</p>
+    <p>CM-1006 · Cotton T-shirt · Delivered</p>
+  </div>
+</section>
+
+<section id="admin" class="hide">
+  <div class="sectionhead">
+    <h2>CheapMart admin overview</h2>
+    <span class="pill">Demo only</span>
+  </div>
+  <div class="notice">Illustrative admin screen. It is not protected by real administrator authentication and must not be used to manage live transactions.</div>
+  <div class="statgrid">
+    <div class="stat">Registered sellers<b>24</b></div>
+    <div class="stat">Listed products<b>318</b></div>
+    <div class="stat">Demo orders<b>76</b></div>
+  </div>
+  <div class="panel">
+    <h3>Marketplace commission model</h3>
+    <p>Proposed commission: <b>5%</b> of eligible completed sales.</p>
+    <p class="muted">Example: a ₦20,000 completed sale generates ₦1,000 gross marketplace commission before payment, refund, tax or operating costs.</p>
+  </div>
+  <div class="panel">
+    <h3>Admin checklist</h3>
+    <p>✓ Review seller applications</p>
+    <p>✓ Moderate product listings</p>
+    <p>✓ Monitor orders and disputes</p>
+    <p>○ Configure verified payment provider and split settlement</p>
+  </div>
+</section>
+
+<section id="customer-auth" class="hide">
   <h2>Create Your CheapMart Account</h2>
   <form id="signup-form">
-    <input id="signup-name" type="text" placeholder="Full name" required style="width:100%;padding:12px;margin:8px 0;">
-    <input id="signup-phone" type="tel" placeholder="Phone number" required style="width:100%;padding:12px;margin:8px 0;">
-    <input id="signup-email" type="email" placeholder="Email address" required style="width:100%;padding:12px;margin:8px 0;">
-    <input id="signup-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required style="width:100%;padding:12px;margin:8px 0;">
-    <button type="submit" style="width:100%;padding:14px;background:#1b6b49;color:white;border:0;border-radius:8px;">Create Account</button>
+    <input id="signup-name" type="text" placeholder="Full name" required>
+    <input id="signup-phone" type="tel" placeholder="Phone number" required>
+    <input id="signup-email" type="email" placeholder="Email address" required>
+    <input id="signup-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+    <button type="submit">Create Account</button>
   </form>
-  <p id="signup-message"></p>
+  <p id="signup-message" role="status"></p>
 </section>
-</main><footer><div class="brand">Cheap<span>Mart</span></div><p>More Choice. Better Prices.</p><small>© 2026 CheapMart prototype · Nigeria</small></footer>
+
+</main>
+
+<footer>
+  <div class="brand">Cheap<span>Mart</span></div>
+  <p>More Choice. Better Prices.</p>
+  <small>© 2026 CheapMart prototype · Nigeria</small>
+</footer>
+
 <script>
 const products=[
 {id:1,n:'Wireless Bluetooth Earbuds',p:18500,c:'Electronics',e:'🎧',s:'Tech Corner'},
@@ -52,38 +237,123 @@ const products=[
 {id:6,n:'Everyday Cotton T-Shirt',p:7500,c:'Fashion',e:'👕',s:'WearWell NG'},
 {id:7,n:'Portable Power Bank',p:22000,c:'Electronics',e:'🔋',s:'Tech Corner'},
 {id:8,n:'Premium Rice Pack',p:18500,c:'Food',e:'🍚',s:'Fresh Basket'}
-];let category='All',cart={};
+];
+
+let category='All',cart={};
+
 const money=n=>'₦'+Number(n).toLocaleString('en-NG');
-function renderProducts(){let q=(document.getElementById('search')?.value||'').toLowerCase();let list=products.filter(x=>(category==='All'||x.c===category)&&(x.n.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)));document.getElementById('productGrid').innerHTML=list.map(x=>`<article class="card"><div class="photo">${x.e}</div><div class="info"><h3>${x.n}</h3><div class="price">${money(x.p)}</div><div class="seller">Sold by ${x.s}</div><button class="add" onclick="addCart(${x.id})">Add to cart</button></div></article>`).join('')||'<p>No matching products found.</p>'}
-function setCat(c){category=c;renderProducts()}
-function addCart(id){cart[id]=(cart[id]||0)+1;updateCount();alert('Added to your demo cart.')}
-function updateCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-function renderCart(){let items=Object.entries(cart);let el=document.getElementById('cartBody');if(!items.length){el.innerHTML='<p>Your cart is empty.</p>';return}let total=0;el.innerHTML=items.map(([id,qty])=>{let x=products.find(p=>p.id==id),sub=x.p*qty;total+=sub;return `<div class="cartline"><span>${x.e} ${x.n} × ${qty}</span><b>${money(sub)}</b></div>`}).join('')+`<div class="row" style="padding:15px 0"><b>Total</b><strong class="price">${money(total)}</strong></div><button class="btn" onclick="alert('Checkout is a demo. No payment will be collected.')">Proceed to demo checkout</button>`}
-function show(page){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(page).classList.remove('hide');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='cart')renderCart();window.scrollTo({top:0,behavior:'smooth'})}
-function addProduct(){let n=document.getElementById('newName').value.trim(),p=Number(document.getElementById('newPrice').value),c=document.getElementById('newCat').value;if(!n||p<=0){alert('Enter a product name and valid price.');return}products.unshift({id:Math.max(...products.map(x=>x.id))+1,n,p,c,e:'🛍️',s:'Your demo store'});alert('Product added to the local preview catalogue.');document.getElementById('newName').value='';document.getElementById('newPrice').value='';show('home');renderProducts()}
+
+function renderProducts(){
+  let q=(document.getElementById('search')?.value||'').toLowerCase();
+  let list=products.filter(x=>
+    (category==='All'||x.c===category)&&
+    (x.n.toLowerCase().includes(q)||x.c.toLowerCase().includes(q))
+  );
+  document.getElementById('productGrid').innerHTML=list.map(x=>
+    `<article class="card">
+      <div class="photo">${x.e}</div>
+      <div class="info">
+        <h3>${x.n}</h3>
+        <div class="price">${money(x.p)}</div>
+        <div class="seller">Sold by ${x.s}</div>
+        <button class="add" onclick="addCart(${x.id})">Add to cart</button>
+      </div>
+    </article>`
+  ).join('')||'<p>No matching products found.</p>';
+}
+
+function setCat(c){
+  category=c;
+  renderProducts();
+}
+
+function addCart(id){
+  cart[id]=(cart[id]||0)+1;
+  updateCount();
+  alert('Added to your demo cart.');
+}
+
+function updateCount(){
+  document.getElementById('cartCount').textContent=
+    Object.values(cart).reduce((a,b)=>a+b,0);
+}
+
+function renderCart(){
+  let items=Object.entries(cart);
+  let el=document.getElementById('cartBody');
+
+  if(!items.length){
+    el.innerHTML='<p>Your cart is empty.</p>';
+    return;
+  }
+
+  let total=0;
+  el.innerHTML=items.map(([id,qty])=>{
+    let x=products.find(p=>p.id==id);
+    let sub=x.p*qty;
+    total+=sub;
+    return `<div class="cartline"><span>${x.e} ${x.n} × ${qty}</span><b>${money(sub)}</b></div>`;
+  }).join('')+
+  `<div class="row" style="padding:15px 0"><b>Total</b><strong class="price">${money(total)}</strong></div>
+  <button class="btn" onclick="alert('Checkout is a demo. No payment will be collected.')">Proceed to demo checkout</button>`;
+}
+
+function show(page){
+  document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));
+  document.getElementById(page).classList.remove('hide');
+  document.querySelectorAll('[data-page]').forEach(b=>
+    b.classList.toggle('active',b.dataset.page===page)
+  );
+  if(page==='cart')renderCart();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function addProduct(){
+  let n=document.getElementById('newName').value.trim();
+  let p=Number(document.getElementById('newPrice').value);
+  let c=document.getElementById('newCat').value;
+
+  if(!n||p<=0){
+    alert('Enter a product name and valid price.');
+    return;
+  }
+
+  products.unshift({
+    id:Math.max(...products.map(x=>x.id))+1,
+    n,p,c,e:'🛍️',s:'Your demo store'
+  });
+
+  alert('Product added to the local preview catalogue.');
+  document.getElementById('newName').value='';
+  document.getElementById('newPrice').value='';
+  show('home');
+  renderProducts();
+}
+
 renderProducts();
 </script>
 
-<!-- Load the Supabase JavaScript library -->
-<script> src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Load the Supabase JavaScript library correctly -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- Connect CheapMart to Supabase -->
+<!-- Initialize Supabase -->
 <script>
 const SUPABASE_URL = "https://nyauljksqpskfnjsdkbm.supabase.co";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY_HERE";
 
-const SUPABASE_KEY = "sb_publishable_dXtmBubp9vmGPHxYi292Zg_g2ss182Z";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-window.cheapmartSupabase = supabaseClient;
-
-console.log("CheapMart Supabase connection initialized.");
+if (!window.supabase) {
+  console.error("Supabase library did not load.");
+} else {
+  window.cheapmartSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+  console.log("CheapMart Supabase client initialized.");
+}
 </script>
- <
-  <script>
+
+<!-- Customer registration -->
+<script>
 document.getElementById("signup-form").addEventListener("submit", async function(e) {
   e.preventDefault();
 
@@ -95,23 +365,28 @@ document.getElementById("signup-form").addEventListener("submit", async function
   const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
 
+  if (!window.cheapmartSupabase) {
+    message.textContent = "Connection error: Supabase could not be loaded. Please try again later.";
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "Creating account...";
   message.textContent = "Please wait...";
 
   try {
-    const { data, error } = await window.cheapmartSupabase.auth.signUp({
+    const {data,error} = await window.cheapmartSupabase.auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          full_name: fullName,
-          phone: phone
+      options:{
+        data:{
+          full_name:fullName,
+          phone:phone
         }
       }
     });
 
-    if (error) throw error;
+    if(error)throw error;
 
     message.textContent = data.session
       ? "Account created successfully! You can now sign in."
@@ -119,13 +394,14 @@ document.getElementById("signup-form").addEventListener("submit", async function
 
     this.reset();
 
-  } catch (error) {
+  } catch(error) {
     message.textContent = "Registration failed: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = "Create Account";
   }
 });
-  </script>
+</script>
+
 </body>
 </html>
