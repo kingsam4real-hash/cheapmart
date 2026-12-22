@@ -592,6 +592,13 @@ window.cheapmartSupabase.auth.getSession().then(({ data }) => {
 
 window.cheapmartSupabase.auth.onAuthStateChange((event, session) => {
   logoutButton.hidden = !session;
+
+  if (session) {
+    setTimeout(() => loadSavedCart(), 0);
+  } else {
+    cart = {};
+    updateCount();
+  }
 });
 
 logoutButton.addEventListener("click", async () => {
