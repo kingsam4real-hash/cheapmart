@@ -322,34 +322,61 @@ function setCat(c){
 }
 
 function addCart(id){
-  cart[id]=(cart[id]||0)+1;
-  updateCount();
-  alert('Added to your demo cart.');
-}
+  const product = products.find(p => p.id === id);
 
-function updateCount(){
-  document.getElementById('cartCount').textContent=
-    Object.values(cart).reduce((a,b)=>a+b,0);
-}
-
-function renderCart(){
-  let items=Object.entries(cart);
-  let el=document.getElementById('cartBody');
-
-  if(!items.length){
-    el.innerHTML='<p>Your cart is empty.</p>';
+  if (!product) {
+    alert('Product not found. Please refresh.');
     return;
   }
 
-  let total=0;
-  el.innerHTML=items.map(([id,qty])=>{
-    let x=products.find(p=>p.id==id);
-    let sub=x.p*qty;
-    total+=sub;
-    return `<div class="cartline"><span>${x.e} ${x.n} × ${qty}</span><b>${money(sub)}</b></div>`;
-  }).join('')+
-  `<div class="row" style="padding:15px 0"><b>Total</b><strong class="price">${money(total)}</strong></div>
-  <button class="btn" onclick="alert('Checkout is a demo. No payment will be collected.')">Proceed to demo checkout</button>`;
+  if (cart[id] >= product.stock) {
+    alert('Sorry, available stock limit reached.');
+    return;
+  }
+
+  cart[id] = (cart[id] || 0) + 1;
+  updateCount();
+  alert(product.name + ' added to your cart!');
+}
+
+function updateCount(){
+  document.getElementById('cartCount').textContent =
+    Object.values(cart).reduce((a,b) => a+b, 0);
+}
+
+function renderCart(){
+  const items = Object.entries(cart);
+  const el = document.getElementById('cartBody');
+
+  if (!items.length) {
+    el.innerHTML = '<p>Your cart is empty.</p>';
+    return;
+  }
+
+  let total = 0;
+
+  el.innerHTML = items.map(([id, qty]) => {
+    const product = products.find(p => p.id === id);
+
+    if (!product) return '';
+
+    const subtotal = Number(product.price) * qty;
+    total += subtotal;
+
+    return `
+      <div class="cartline">
+        <span>${product.name} × ${qty}</span>
+        <b>${money(subtotal)}</b>
+      </div>
+    `;
+  }).join('') +
+  `<div class="row" style="padding:15px 0">
+    <b>Total</b>
+    <strong class="price">${money(total)}</strong>
+  </div>
+  <button class="btn" onclick="alert('Checkout is not connected yet.')">
+    Proceed to checkout
+  </button>`;
 }
 
 function show(page){
