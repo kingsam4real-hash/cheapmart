@@ -277,7 +277,7 @@ let products=[];
 let category='All',cart={};
 
 const money=n=>'₦'+Number(n).toLocaleString('en-NG');
-function async function renderProducts(){
+async function renderProducts(){
   const grid = document.getElementById('productGrid');
   grid.innerHTML = '<p>Loading products...</p>';
 
