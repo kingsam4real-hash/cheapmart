@@ -71,6 +71,60 @@ window.cheapmartSupabase = supabaseClient;
 
 console.log("CheapMart Supabase connection initialized.");
 </script>
+<section id="customer-auth" style="padding:25px;max-width:450px;margin:30px auto;background:#fff;border-radius:12px;color:#17211c;">
+  <h2>Create Your CheapMart Account</h2>
+  <form id="signup-form">
+    <input id="signup-name" type="text" placeholder="Full name" required style="width:100%;padding:12px;margin:8px 0;">
+    <input id="signup-phone" type="tel" placeholder="Phone number" required style="width:100%;padding:12px;margin:8px 0;">
+    <input id="signup-email" type="email" placeholder="Email address" required style="width:100%;padding:12px;margin:8px 0;">
+    <input id="signup-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required style="width:100%;padding:12px;margin:8px 0;">
+    <button type="submit" style="width:100%;padding:14px;background:#1b6b49;color:white;border:0;border-radius:8px;">Create Account</button>
+  </form>
+  <p id="signup-message"></p>
+</section>
+  <script>
+document.getElementById("signup-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
+  const message = document.getElementById("signup-message");
+  const button = this.querySelector("button");
+
+  const fullName = document.getElementById("signup-name").value.trim();
+  const phone = document.getElementById("signup-phone").value.trim();
+  const email = document.getElementById("signup-email").value.trim();
+  const password = document.getElementById("signup-password").value;
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+  message.textContent = "Please wait...";
+
+  try {
+    const { data, error } = await window.cheapmartSupabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    message.textContent = data.session
+      ? "Account created successfully! You can now sign in."
+      : "Registration successful! Please check your email to confirm your account.";
+
+    this.reset();
+
+  } catch (error) {
+    message.textContent = "Registration failed: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
+});
+  </script>
 </body>
 </html>
