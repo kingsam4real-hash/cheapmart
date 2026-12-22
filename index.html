@@ -444,9 +444,9 @@ function renderCart(){
     <b>Total</b>
     <strong class="price">${money(total)}</strong>
   </div>
-  <button class="btn" onclick="alert('Checkout is not connected yet.')">
-    Proceed to checkout
-  </button>`;
+  <button class="btn" onclick="show('checkout')">
+  Proceed to checkout
+</button>;
 }
   async function changeCartQuantity(id, change){
   const product = products.find(p => p.id === id);
