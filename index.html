@@ -528,6 +528,26 @@ async function loadCustomerDashboard() {
   if (profile.phone) {
     emailElement.textContent += " | Phone: " + profile.phone;
   }
+  const ordersElement = document.getElementById("customer-orders");
+
+const { data: orders, error: ordersError } =
+  await window.cheapmartSupabase
+    .from("orders")
+    .select("id, total_amount, status, created_at")
+    .eq("customer_id", user.id)
+    .order("created_at", { ascending: false });
+
+if (ordersError) {
+  ordersElement.textContent = "Unable to load your orders.";
+} else if (!orders || orders.length === 0) {
+  ordersElement.textContent = "You have not placed any orders yet.";
+} else {
+  ordersElement.textContent = orders.map(order =>
+    "Order #" + order.id.slice(0, 8) +
+    " | ₦" + Number(order.total_amount).toLocaleString("en-NG") + 
+    " | Status: " + order.status
+  ).join(" | ");
+}
 }
 
 document.querySelector('[data-page="customer-dashboard"]')
