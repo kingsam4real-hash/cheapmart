@@ -455,5 +455,28 @@ document.getElementById("login-form").addEventListener("submit", async function(
   }
 });
 </script>
+  <script>
+const logoutButton = document.getElementById("logout-button");
+const loginMessage = document.getElementById("login-message");
+
+window.cheapmartSupabase.auth.getSession().then(({ data }) => {
+  logoutButton.hidden = !data.session;
+});
+
+window.cheapmartSupabase.auth.onAuthStateChange((event, session) => {
+  logoutButton.hidden = !session;
+});
+
+logoutButton.addEventListener("click", async () => {
+  const { error } = await window.cheapmartSupabase.auth.signOut();
+
+  if (error) {
+    loginMessage.textContent = "Sign out failed: " + error.message;
+    return;
+  }
+
+  loginMessage.textContent = "You have signed out successfully.";
+});
+</script>
 </body>
 </html>
