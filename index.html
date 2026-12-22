@@ -130,28 +130,40 @@ footer b{color:var(--lime)}
   <div class="panel" id="cartBody"></div>
 </section>
 
+
 <section id="seller" class="hide">
   <div class="panel">
     <h2>Start selling on CheapMart</h2>
-    <p class="muted">Seller registration is free in our proposed marketplace model.</p>
-    <div class="notice">Demo form only: real seller registration is not connected yet.</div>
-    <div class="field"><label>Business or store name</label><input placeholder="e.g. Ada's Home Store"></div>
-    <div class="field"><label>Your name</label><input placeholder="Full name"></div>
-    <div class="field"><label>Email or phone</label><input placeholder="Email address or phone number"></div>
-    <div class="field">
-      <label>Product category</label>
-      <select>
-        <option>Choose a category</option>
-        <option>Electronics</option>
-        <option>Fashion</option>
-        <option>Home</option>
-        <option>Beauty</option>
-        <option>Food</option>
-      </select>
-    </div>
-    <button class="btn" onclick="alert('This is a visual prototype. Real seller registration will be connected later.')">Submit seller interest</button>
+    <p class="muted">Seller registration is free.</p>
+
+    <form id="seller-application-form">
+      <div class="field">
+        <label>Business or store name</label>
+        <input id="seller-business-name" required
+          placeholder="CheapMart Demo Store">
+      </div>
+
+      <div class="field">
+        <label>Phone number</label>
+        <input id="seller-phone" type="tel" required
+          placeholder="Your phone number">
+      </div>
+
+      <div class="field">
+        <label>Business address</label>
+        <input id="seller-address" required
+          placeholder="Your business address">
+      </div>
+
+      <button class="btn" type="submit">
+        Submit Seller Application
+      </button>
+    </form>
+
+    <p id="seller-message" role="status"></p>
   </div>
 </section>
+
 
 <section id="sellerdash" class="hide">
   <div class="sectionhead">
@@ -553,5 +565,48 @@ if (ordersError) {
 document.querySelector('[data-page="customer-dashboard"]')
   .addEventListener("click", loadCustomerDashboard);
   </script>
+  <script>
+document.getElementById("seller-application-form")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = this.querySelector("button");
+  const message = document.getElementById("seller-message");
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+
+  try {
+    const { data: { user }, error: userError } =
+      await window.cheapmartSupabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error("Please sign in before applying.");
+    }
+
+    const { error } = await window.cheapmartSupabase
+      .from("seller_applications")
+      .insert({
+        user_id: user.id,
+        business_name: document.getElementById("seller-business-name").value.trim(),
+        phone: document.getElementById("seller-phone").value.trim(),
+        business_address: document.getElementById("seller-address").value.trim(),
+        status: "pending"
+      });
+
+    if (error) throw error;
+
+    message.textContent = "Application submitted successfully! Awaiting approval.";
+    this.reset();
+
+  } catch (error) {
+    message.textContent = "Submission failed: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Seller Application";
+  }
+});
+</script>
 </body>
 </html>
