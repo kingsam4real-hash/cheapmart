@@ -428,7 +428,14 @@ function renderCart(){
 
     return `
       <div class="cartline">
-        <span>${product.name} × ${qty}</span>
+        <div>
+          <b>${product.name}</b>
+          <p>${money(product.price)} each</p>
+          <button onclick="changeCartQuantity('${id}', -1)">−</button>
+          <b>${qty}</b>
+          <button onclick="changeCartQuantity('${id}', 1)">+</button>
+          <button onclick="removeCartItem('${id}')">Remove</button>
+        </div>
         <b>${money(subtotal)}</b>
       </div>
     `;
@@ -440,6 +447,70 @@ function renderCart(){
   <button class="btn" onclick="alert('Checkout is not connected yet.')">
     Proceed to checkout
   </button>`;
+}
+  async function changeCartQuantity(id, change){
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+
+  const nextQuantity = (cart[id] || 0) + change;
+
+  if (nextQuantity <= 0) {
+    await removeCartItem(id);
+    return;
+  }
+
+  if (nextQuantity > Number(product.stock)) {
+    alert('Available stock limit reached.');
+    return;
+  }
+
+  const { data: { user }, error: userError } =
+    await window.cheapmartSupabase.auth.getUser();
+
+  if (userError || !user) {
+    alert('Please sign in to update your cart.');
+    return;
+  }
+
+  const { error } = await window.cheapmartSupabase
+    .from('cart_items')
+    .update({ quantity: nextQuantity })
+    .eq('customer_id', user.id)
+    .eq('product_id', id);
+
+  if (error) {
+    alert('Could not update cart: ' + error.message);
+    return;
+  }
+
+  cart[id] = nextQuantity;
+  updateCount();
+  renderCart();
+}
+
+async function removeCartItem(id){
+  const { data: { user }, error: userError } =
+    await window.cheapmartSupabase.auth.getUser();
+
+  if (userError || !user) {
+    alert('Please sign in to update your cart.');
+    return;
+  }
+
+  const { error } = await window.cheapmartSupabase
+    .from('cart_items')
+    .delete()
+    .eq('customer_id', user.id)
+    .eq('product_id', id);
+
+  if (error) {
+    alert('Could not remove item: ' + error.message);
+    return;
+  }
+
+  delete cart[id];
+  updateCount();
+  renderCart();
 }
 
 function show(page){
