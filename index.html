@@ -778,13 +778,31 @@ document.getElementById('checkout-form')
 
     if (error) throw error;
 
-    const { data: payment, error: paymentError } =
+    const { data: sessionData, error: sessionError } =
+  await window.cheapmartSupabase.auth.getSession();
+
+if (sessionError || !sessionData.session?.access_token) {
+  throw new Error('Please log in again before making payment.');
+}
+
+const { data: payment, error: paymentError } =
   await window.cheapmartSupabase.functions.invoke(
     'initialize-payment',
     {
-      body: { order_id: data }
+      body: { order_id: data },
+      headers: {
+        Authorization: `Bearer ${sessionData.session.access_token}`
+      }
     }
   );
+
+if (paymentError) throw paymentError;
+
+if (!payment || !payment.authorization_url) {
+  throw new Error('Unable to start payment. Please try again.');
+}
+
+window.location.assign(payment.authorization_url);
 
 if (paymentError) throw paymentError;
 
