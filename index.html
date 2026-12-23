@@ -796,7 +796,19 @@ const { data: payment, error: paymentError } =
     }
   );
 
-if (paymentError) throw paymentError;
+if (paymentError) {
+  let detail = paymentError.message;
+
+  try {
+    const response = paymentError.context;
+    if (response && typeof response.clone === 'function') {
+      const body = await response.clone().json();
+      detail = body.message || body.error || JSON.stringify(body);
+    }
+  } catch {}
+
+  throw new Error('Payment error: ' + detail);
+}
 
 if (!payment || !payment.authorization_url) {
   throw new Error('Unable to start payment. Please try again.');
