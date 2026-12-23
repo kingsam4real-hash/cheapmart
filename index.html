@@ -741,22 +741,54 @@ document.getElementById("seller-application-form")
   }
 });
 
-/* Checkout form: delivery details only, not a live payment */
+
+/* CheapMart: Create customer order */
 document.getElementById('checkout-form')
-.addEventListener('submit', function(e) {
+.addEventListener('submit', async function(e) {
   e.preventDefault();
 
-  const name = document.getElementById('checkout-name').value.trim();
   const phone = document.getElementById('checkout-phone').value.trim();
   const address = document.getElementById('checkout-address').value.trim();
 
-  if (!name || !phone || !address) {
+  if (!phone || !address) {
     alert('Please complete all delivery details.');
     return;
   }
 
-  alert('Delivery details received. Payment integration is coming next.');
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'Creating order...';
+
+  try {
+    const { data: userData, error: userError } =
+      await window.cheapmartSupabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error('Please log in before placing an order.');
+    }
+
+    const { data, error } =
+      await window.cheapmartSupabase.rpc(
+        'create_marketplace_order',
+        {
+          p_delivery_address: address,
+          p_phone: phone
+        }
+      );
+
+    if (error) throw error;
+
+    alert('Your order has been created! Order ID: ' + data);
+    this.reset();
+
+  } catch (error) {
+    alert('Order error: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Continue';
+  }
 });
+
 
 /* Load products only after Supabase has been initialized */
 renderProducts();
