@@ -383,7 +383,7 @@ async function renderProducts(){
 
   const { data, error } = await window.cheapmartSupabase
     .from('products')
-    .select('id, name, description, price, stock, seller_id')
+    .select('id, name, description, price, stock, seller_id, image_url')
     .order('created_at', { ascending: false });
 
   if(error){
