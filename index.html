@@ -403,7 +403,7 @@ async function renderProducts(){
 
   grid.innerHTML = list.map(x => `
     <article class="card">
-      <div class="photo">🛍️</div>
+      <div class="photo">${x.image_url ? '<img src="' + x.image_url + '" alt="' + x.name + '" style="width:100%;height:100%;object-fit:contain;">' : '🛍️'}</div>
       <div class="info">
         <h3>${x.name}</h3>
         <p>${x.description || ''}</p>
