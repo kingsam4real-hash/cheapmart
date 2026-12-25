@@ -946,6 +946,100 @@ window.location.assign(payment.authorization_url);
 });
 
 
+/* Seller product upload */
+document.getElementById('seller-product-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const form = this;
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById('seller-product-message');
+
+  button.disabled = true;
+  button.textContent = 'Uploading...';
+  message.textContent = '';
+
+  let uploadedPath = null;
+
+  try {
+    const { data: { user }, error: authError } =
+      await window.cheapmartSupabase.auth.getUser();
+
+    if (authError || !user) {
+      throw new Error('Please sign in first.');
+    }
+
+    const { data: profile, error: profileError } =
+      await window.cheapmartSupabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+    if (profileError || !profile || profile.role !== 'seller') {
+      throw new Error('Only approved sellers can upload products.');
+    }
+
+    const name = document.getElementById('product-name').value.trim();
+    const description = document.getElementById('product-description').value.trim();
+    const price = Number(document.getElementById('product-price').value);
+    const stock = Number(document.getElementById('product-stock').value);
+    const file = document.getElementById('product-image').files[0];
+
+    if (!name || !description || !file || price <= 0 || stock < 0) {
+      throw new Error('Please complete all fields correctly.');
+    }
+
+    if (!file.type.startsWith('image/')) {
+      throw new Error('Please select an image file.');
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Image must be smaller than 5 MB.');
+    }
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    const path = user.id + '/' + Date.now() + '.' + extension;
+
+    const { error: uploadError } =
+      await window.cheapmartSupabase.storage
+        .from('product-images')
+        .upload(path, file);
+
+    if (uploadError) throw uploadError;
+
+    uploadedPath = path;
+
+    const { data: imageData } =
+      window.cheapmartSupabase.storage
+        .from('product-images')
+        .getPublicUrl(path);
+
+    const { error: insertError } =
+      await window.cheapmartSupabase
+        .from('products')
+        .insert({
+          name: name,
+          description: description,
+          price: price,
+          stock: stock,
+          seller_id: user.id,
+          image_url: imageData.publicUrl
+        });
+
+    if (insertError) throw insertError;
+
+    message.textContent = 'Product uploaded successfully!';
+    form.reset();
+    await renderProducts();
+
+  } catch (error) {
+    message.textContent = 'Upload failed: ' + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Upload Product';
+  }
+});
+
 /* Load products only after Supabase has been initialized */
 renderProducts();
 </script>
