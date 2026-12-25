@@ -90,9 +90,7 @@
       } catch (error) {
         console.error(error);
         message.textContent =
-          "We could not confirm your payment yet. Please contact CheapMart support before trying to pay again.";
-      }
-    }
+  "Verification error: " + (error?.message || String(error));
 
     verifyPayment();
   </script>
