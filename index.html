@@ -275,10 +275,35 @@ footer b{color:var(--lime)}
     <div class="stat">Orders<b>8</b></div>
     <div class="stat">Sales<b>₦186,000</b></div>
   </div>
-  <div class="panel">
-    <h3>Add a product</h3>
-    <p>This feature is being connected to seller accounts. Product uploads are not active yet.</p>
-  </div>
+  
+<div class="panel">
+  <h3>Add a product</h3>
+  <form id="seller-product-form">
+    <div class="field">
+      <label>Product name</label>
+      <input id="product-name" required placeholder="Enter product name">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="product-description" required placeholder="Describe your product"></textarea>
+    </div>
+    <div class="field">
+      <label>Price (₦)</label>
+      <input id="product-price" type="number" min="1" required placeholder="Enter price">
+    </div>
+    <div class="field">
+      <label>Available stock</label>
+      <input id="product-stock" type="number" min="0" required placeholder="Enter quantity">
+    </div>
+    <div class="field">
+      <label>Product image</label>
+      <input id="product-image" type="file" accept="image/*" required>
+    </div>
+    <button class="btn" type="submit">Upload Product</button>
+  </form>
+  <p id="seller-product-message" role="status"></p>
+</div>
+>
   <div class="panel">
     <h3>Recent orders</h3>
     <p>Real seller orders will appear here when order processing is connected.</p>
