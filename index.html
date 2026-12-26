@@ -1087,6 +1087,31 @@ client.auth.onAuthStateChange((_event,session)=>{
 
 })();
 </script>
+  <div id="cart-toast">✓ Added to cart!</div>
 
+<style>
+#cart-toast{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#16834a;
+  color:white;
+  padding:12px 20px;
+  border-radius:25px;
+  font-size:14px;
+  font-weight:700;
+  box-shadow:0 4px 15px #0003;
+  opacity:0;
+  visibility:hidden;
+  transition:.25s ease;
+  z-index:9999;
+}
+#cart-toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translateX(-50%) translateY(0);
+}
+</style>
 </body>
 </html>
