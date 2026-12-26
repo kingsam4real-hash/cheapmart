@@ -1,1165 +1,227 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/png" href="cheapmart-icon.png?v=2">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b22">
-<title>CheapMart — More Choice. Better Prices.</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16834a">
+<title>CheapMart Nigeria | Shop Smart</title>
 <style>
-:root{--green:#123d2d;--green2:#1b6b49;--lime:#c9f05b;--ink:#17211c;--muted:#68756e;--bg:#f5f7f3;--line:#e5eae5;--white:#fff;--orange:#ffb547}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0}
-  html,body{
-  max-width:100%;
-  overflow-x:hidden;
-  }
-.top{
-  background:var(--green);
-  color:#fff;
-  padding:16px max(24px,calc((100% - 1160px)/2));
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:20px;
-}
-
-.brand{
-  font-weight:900;
-  font-size:28px;
-  letter-spacing:-1px;
-}
-
-.brand span{
-  color:var(--lime);
-}
-
-.top small{
-  color:#d5e5db;
-  font-size:14px;
-}
-.wrap{max-width:1160px;margin:auto;padding:0 18px}
-.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
-.nav button,.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--ink)}
-.nav button.active{background:var(--green);color:white}
-.search{flex:1;min-width:190px;display:flex}
-.search input{width:100%;border:1px solid var(--line);border-radius:12px 0 0 12px;padding:12px}
-.search button{background:var(--lime);padding:0 17px;border-radius:0 12px 12px 0;font-weight:800}
-.hero{background:linear-gradient(115deg,#123d2d,#26754d);color:white;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center;margin:8px 0 24px;overflow:hidden}
-.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.02;margin:8px 0 12px;letter-spacing:-1.8px}
-.hero p{color:#d9e9df;max-width:490px}
-.hero .cta{background:var(--lime);color:#17211c;padding:12px 18px;border-radius:10px;font-weight:850;margin-top:8px}
-.hero-art{font-size:90px;text-align:center;filter:drop-shadow(0 12px 12px #0018)}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px}
-.sectionhead h2{margin:0;font-size:22px}
-.muted{color:var(--muted)}
-.cats{display:flex;gap:9px;overflow:auto;padding:2px 0 8px}
-.cats button{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.photo{
-  height:180px;
-  display:grid;
-  place-items:center;
-  font-size:64px;
-  background:linear-gradient(135deg,#f4f8f1,#e2eee1);
-  border-radius:12px;
-  overflow:hidden;
-}
-
-.info{
-  padding:15px;
-}
-
-.info h3{
-  font-size:16px;
-  font-weight:750;
-  line-height:1.4;
-  margin:0 0 8px;
-}
-
-.price{
-  font-weight:900;
-  font-size:21px;
-  color:var(--green);
-  margin:6px 0;
-}
-
-.seller{
-  font-size:12px;
-  color:var(--muted);
-  margin:5px 0 12px;
-}
-
-.add{
-  background:var(--green);
-  color:#fff;
-  border-radius:10px;
-  padding:12px;
-  width:100%;
-  font-weight:800;
-}
-
-.panel{
-  background:#fff;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:18px;
-  margin:14px 0;
-}
-
-.panel h2,.panel h3{
-  margin-top:0;
-}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.btn{background:var(--green);color:#fff;padding:11px 15px;border-radius:10px;font-weight:750}
-.btn.light{background:#eef4ee;color:var(--green)}
-.btn.lime{background:var(--lime);color:#18231b}
-.field{display:grid;gap:5px;margin:10px 0}
-.field input,.field select,.field textarea{padding:11px;border:1px solid #d9e1da;border-radius:9px;width:100%;background:#fff}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.notice{background:#fff8e8;border:1px solid #f2dfb5;color:#73521a;padding:12px;border-radius:10px;margin:14px 0;font-size:13px}
-.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#f3f7f2;border-radius:12px;padding:14px}
-.stat b{display:block;font-size:22px;color:var(--green)}
-.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-footer{margin-top:35px;background:#102b22;color:#d7e6dc;padding:25px 18px;text-align:center}
-footer b{color:var(--lime)}
-.hide{display:none!important}
-#customer-auth{padding:25px;max-width:450px;margin:30px auto;background:#fff;border-radius:12px;color:#17211c}
-#customer-auth input{width:100%;padding:12px;margin:8px 0;border:1px solid #d9e1da;border-radius:9px}
-#customer-auth button{width:100%;padding:14px;background:#1b6b49;color:white;border-radius:8px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding:23px}.hero-art{display:none}.statgrid{grid-template-columns:1fr 1fr}.top small{display:none}}
-@media(max-width:390px){.grid{gap:9px}.photo{height:115px}.info{padding:9px}.brand{font-size:22px}}
-  @media (min-width:768px){
-  .top{
-    justify-content:flex-start;
-    gap:24px;
-  }
-
-  .top small{
-    margin-right:auto;
-    margin-left:12px;
-  }
-}
+:root{--green:#16834a;--dark:#105d36;--lime:#d9f99d;--ink:#17251d;--muted:#64736a;--line:#e4ebe6;--bg:#f6faf7;--white:#fff;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:var(--green);color:white;padding:13px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:23px;font-weight:900;letter-spacing:-.7px}.brand span{color:var(--lime)}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button,.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700}.nav button{background:#ffffff1c;color:white}.nav button:hover{background:#ffffff30}.hero{background:linear-gradient(120deg,#105d36,#16834a);color:white;padding:38px 5%;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,5vw,48px);line-height:1.08;margin:0 0 12px}.hero p{max-width:620px;color:#e9f7ee}.hero-tag{display:inline-block;background:var(--lime);color:#174c2e;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:900}.hero-art{font-size:90px;text-align:center}.wrap{width:min(1180px,92%);margin:24px auto}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input{flex:1;min-width:190px}.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:5px}.field input,.field select,.field textarea,.toolbar input{width:100%;padding:12px;border:1px solid #cfdad2;border-radius:9px;background:white;color:var(--ink)}.field textarea{min-height:90px;resize:vertical}.btn{background:var(--green);color:white}.btn:hover{background:var(--dark)}.btn.secondary{background:#e8f4ec;color:var(--dark)}.btn.danger{background:#fee4e2;color:var(--danger)}.btn:disabled{opacity:.55;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.product img{width:100%;height:175px;object-fit:cover;background:#edf3ef}.product .pbody{padding:13px;display:flex;flex-direction:column;gap:7px;flex:1}.product h3{margin:0;font-size:16px}.price{font-weight:900;color:var(--green);font-size:18px}.muted{color:var(--muted);font-size:13px}.product .btn{margin-top:auto}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}.panel h2,.panel h3{margin-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hide{display:none!important}.message{margin:10px 0;font-weight:700}.ok{color:var(--green)}.error{color:var(--danger)}.cart-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.cart-row:last-child{border:0}.qty{width:65px;padding:7px;border:1px solid var(--line);border-radius:8px}.pill{display:inline-block;background:#e8f4ec;color:var(--dark);padding:4px 9px;border-radius:30px;font-size:12px;font-weight:800}.empty{text-align:center;padding:32px;color:var(--muted)}footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-align:center}.small{font-size:12px;color:var(--muted)}@media(max-width:700px){.hero{grid-template-columns:1fr;padding:30px 5%}.hero-art{display:none}.two{grid-template-columns:1fr}.top{align-items:flex-start}.nav{width:100%}.nav button{flex:1}.wrap{width:94%}}
 </style>
 </head>
-
 <body>
 <header class="top">
-  <div class="brand" style="background:#ffffff; padding:8px 12px; border-radius:10px; display:inline-block; flex-shrink:0;">
-    <img src="cheapmart-logo.png" alt="CheapMart" style="width:240px;height:auto;display:block;">
-  </div>
-
-  <small>More Choice. Better Prices.</small>
-
-  <button class="pill" onclick="show('cart')">
-    🛒 Cart <b id="cartCount">0</b>
-  </button>
+  <div class="brand">Cheap<span>Mart</span></div>
+  <nav class="nav">
+    <button type="button" data-page="shop">Shop</button>
+    <button type="button" data-page="cart">Cart <span id="cart-count">0</span></button>
+    <button type="button" data-page="account">My account</button>
+    <button type="button" data-page="seller">Sell on CheapMart</button>
+    <button type="button" id="auth-nav">Login</button>
+  </nav>
 </header>
+<section class="hero">
+  <div><span class="hero-tag">SHOP SMART. SAVE MORE.</span><h1>Everything you need, all in one marketplace.</h1><p>Discover products from independent Nigerian sellers and shop with confidence on CheapMart.</p><button class="btn" type="button" onclick="showPage('shop')">Start shopping</button></div>
+  <div class="hero-art" aria-hidden="true">🛒</div>
+</section>
 
 <main class="wrap">
+<section id="page-shop">
+  <h2>Explore products</h2>
+  <div class="toolbar"><input id="search" placeholder="Search products..." aria-label="Search products"><button class="btn secondary" id="refresh-products" type="button">Refresh</button></div>
+  <div id="product-message" class="message"></div>
+  <div id="products" class="grid"><div class="empty">Loading products...</div></div>
+</section>
 
-<nav class="nav">
-  <button class="active" data-page="home" onclick="show('home')">Home</button>
-  <button data-page="customer-auth" onclick="show('customer-auth')">Create Account</button>
-  <button data-page="customer-dashboard" onclick="show('customer-dashboard')">My Account</button>
-  <button data-page="seller" onclick="show('seller')">Become a seller</button>
-  <button data-page="sellerdash" onclick="show('sellerdash')">Seller area</button>
-  <button data-page="admin" onclick="show('admin')">Admin demo</button>
-  <div class="search">
-    <input id="search" placeholder="Search products..." oninput="renderProducts()">
-    <button onclick="renderProducts()">Search</button>
-  </div>
-</nav>
+<section id="page-cart" class="hide">
+  <h2>Your shopping cart</h2>
+  <div class="panel"><div id="cart-items"></div><div id="cart-summary"></div><button class="btn" id="go-checkout" type="button">Continue to checkout</button></div>
+</section>
 
-<section id="home">
-  <div class="hero">
-    <div>
-      <div style="color:var(--lime);font-weight:800">WELCOME TO CHEAPMART</div>
-      <h1>Great finds.<br>Better prices.</h1>
-      <p>Discover everyday essentials, electronics, fashion and more from independent sellers across Nigeria.</p>
-      <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore products ↓</button>
+<section id="page-checkout" class="hide">
+  <h2>Checkout</h2>
+  <div class="two">
+    <div class="panel">
+      <form id="checkout-form">
+        <div class="field"><label for="checkout-phone">Phone number</label><input id="checkout-phone" type="tel" required placeholder="080..."></div>
+        <div class="field"><label for="checkout-address">Delivery address</label><textarea id="checkout-address" required placeholder="House number, street, area and city"></textarea></div>
+        <div class="field"><label for="checkout-state">Delivery state</label><select id="checkout-state" required><option value="">Select your state</option></select></div>
+        <button class="btn" id="pay-button" type="submit">Proceed to secure payment</button>
+        <div id="checkout-message" class="message"></div>
+      </form>
     </div>
-    <div class="hero-art">🛍️📦</div>
-  </div>
-
-  <div class="sectionhead">
-    <h2>Shop by category</h2>
-    <span class="muted">Find what you need</span>
-  </div>
-
-  <div class="cats">
-    <button onclick="setCat('All')">✨ All</button>
-    <button onclick="setCat('Electronics')">📱 Electronics</button>
-    <button onclick="setCat('Fashion')">👕 Fashion</button>
-    <button onclick="setCat('Home')">🏠 Home</button>
-    <button onclick="setCat('Beauty')">💄 Beauty</button>
-    <button onclick="setCat('Food')">🍚 Food</button>
-  </div>
-
-  <div class="sectionhead" id="products">
-    <h2>Popular products</h2>
-    <span class="muted">CheapMart marketplace</span>
-  </div>
-  <div class="grid" id="productGrid"></div>
-</section>
-
-<section id="cart" class="hide">
-  <div class="sectionhead">
-    <h2>Your shopping cart</h2>
-    <button class="btn light" onclick="show('home')">Continue shopping</button>
-  </div>
-  <div class="panel" id="cartBody"></div>
-</section>
-
-<section id="checkout" class="hide">
-  <div class="sectionhead">
-    <h2>Checkout</h2>
-    <button class="btn light" onclick="show('cart')">Back to cart</button>
-  </div>
-  <div class="panel">
-    <h3>Delivery information</h3>
-    <form id="checkout-form">
-      <div class="field">
-        <label>Full name</label>
-        <input id="checkout-name" required placeholder="Your full name">
-      </div>
-      <div class="field">
-        <label>Phone number</label>
-        <input id="checkout-phone" type="tel" required placeholder="Your phone number">
-      </div>
-      <div class="field">
-        <label>State</label>
-<input id="checkout-state" required placeholder="Enter your state">
-</section>
-
-<section id="seller" class="hide">
-  <div class="panel">
-    <h2>Start selling on CheapMart</h2>
-    <p class="muted">Seller registration is free.</p>
-    <form id="seller-application-form">
-      <div class="field">
-        <label>Business or store name</label>
-        <input id="seller-business-name" required placeholder="CheapMart Demo Store">
-      </div>
-      <div class="field">
-        <label>Phone number</label>
-        <input id="seller-phone" type="tel" required placeholder="Your phone number">
-      </div>
-      <div class="field">
-        <label>Business address</label>
-        <input id="seller-address" required placeholder="Your business address">
-      </div>
-      <button class="btn" type="submit">Submit Seller Application</button>
-    </form>
-    <p id="seller-message" role="status"></p>
+    <div class="panel"><h3>Order summary</h3><div id="checkout-summary"></div><p class="small">Delivery fees are set by each seller and are added once per seller for this order.</p></div>
   </div>
 </section>
 
-<section id="sellerdash" class="hide">
-  <div class="sectionhead">
-    <h2>Seller dashboard</h2>
-    <span class="pill">Sample seller view</span>
-  </div>
-  <div class="notice">Demo dashboard only. Real seller product uploads and order processing are not connected yet.</div>
-  <div class="statgrid">
-    <div class="stat">Products<b>12</b></div>
-    <div class="stat">Orders<b>8</b></div>
-    <div class="stat">Sales<b>₦186,000</b></div>
-  </div>
-  
-<div class="panel">
-  <h3>Add a product</h3>
-  <form id="seller-product-form">
-    <div class="field">
-      <label>Product name</label>
-      <input id="product-name" required placeholder="Enter product name">
-    </div>
-    <div class="field">
-      <label>Description</label>
-      <textarea id="product-description" required placeholder="Describe your product"></textarea>
-    </div>
-    <div class="field">
-      <label>Price (₦)</label>
-      <input id="product-price" type="number" min="1" required placeholder="Enter price">
-    </div>
-    <div class="field">
-      <label>Available stock</label>
-      <input id="product-stock" type="number" min="0" required placeholder="Enter quantity">
-    </div>
-    <div class="field">
-      <label>Product image</label>
-      <input id="product-image" type="file" accept="image/*" required>
-    </div>
-    <button class="btn" type="submit">Upload Product</button>
-  </form>
-  <p id="seller-product-message" role="status"></p>
-</div>
+<section id="page-account" class="hide">
+  <h2>My account</h2><div id="account-status" class="panel"></div>
+  <div class="panel"><h3>My orders</h3><div id="my-orders">Sign in to view your orders.</div></div>
+</section>
 
-  <div class="panel">
-    <h3>Recent orders</h3>
-    <p>Real seller orders will appear here when order processing is connected.</p>
-  </div>
-  <div class="panel">
-  <h3>Manage delivery fees</h3>
-  <p>Set your delivery fee for each Nigerian state.</p>
-
-  <form id="seller-delivery-form">
-    <div class="field">
-      <label>State</label>
-      <select id="seller-delivery-state" required>
-        <option value="">Select state</option>
-        <option>Abia</option>
-        <option>Adamawa</option>
-        <option>Akwa Ibom</option>
-        <option>Anambra</option>
-        <option>Bauchi</option>
-        <option>Bayelsa</option>
-        <option>Benue</option>
-        <option>Borno</option>
-        <option>Cross River</option>
-        <option>Delta</option>
-        <option>Ebonyi</option>
-        <option>Edo</option>
-        <option>Ekiti</option>
-        <option>Enugu</option>
-        <option>Gombe</option>
-        <option>Imo</option>
-        <option>Jigawa</option>
-        <option>Kaduna</option>
-        <option>Kano</option>
-        <option>Katsina</option>
-        <option>Kebbi</option>
-        <option>Kogi</option>
-        <option>Kwara</option>
-        <option>Lagos</option>
-        <option>Nasarawa</option>
-        <option>Niger</option>
-        <option>Ogun</option>
-        <option>Ondo</option>
-        <option>Osun</option>
-        <option>Oyo</option>
-        <option>Plateau</option>
-        <option>Rivers</option>
-        <option>Sokoto</option>
-        <option>Taraba</option>
-        <option>Yobe</option>
-        <option>Zamfara</option>
-        <option>FCT</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Delivery fee (₦)</label>
-      <input id="seller-delivery-fee" type="number" min="0" step="0.01" required placeholder="Enter delivery fee">
-    </div>
-
-    <button class="btn" type="submit">Save delivery fee</button>
-  </form>
-
-  <p id="seller-delivery-message" role="status"></p>
+<section id="page-auth" class="hide">
+  <h2>Welcome to CheapMart</h2>
+  <div class="two">
+    <div class="panel"><h3>Login</h3><form id="login-form"><div class="field"><label>Email</label><input id="login-email" type="email" required></div><div class="field"><label>Password</label><input id="login-password" type="password" required></div><button class="btn" type="submit">Login</button><div id="login-message" class="message"></div></form></div>
+    <div class="panel"><h3>Create an account</h3><form id="signup-form"><div class="field"><label>Full name</label><input id="signup-name" required></div><div class="field"><label>Phone</label><input id="signup-phone" type="tel" required></div><div class="field"><label>Email</label><input id="signup-email" type="email" required></div><div class="field"><label>Password</label><input id="signup-password" type="password" minlength="6" required></div><button class="btn" type="submit">Create account</button><div id="signup-message" class="message"></div></form></div>
   </div>
 </section>
 
-<section id="admin" class="hide">
-  <div class="sectionhead">
-    <h2>CheapMart admin overview</h2>
-    <span class="pill">Demo only</span>
+<section id="page-seller" class="hide">
+  <h2>Sell on CheapMart</h2>
+  <div id="seller-access" class="panel"></div>
+  <div id="seller-application-panel" class="panel">
+    <h3>Apply to become a seller</h3>
+    <form id="seller-application-form"><div class="field"><label>Business name</label><input id="business-name" required></div><div class="field"><label>Phone number</label><input id="business-phone" type="tel" required></div><div class="field"><label>Business address</label><textarea id="business-address" required></textarea></div><button class="btn" type="submit">Submit seller application</button><div id="application-message" class="message"></div></form>
   </div>
-  <div class="notice">Illustrative admin screen. It is not protected by real administrator authentication and must not be used to manage live transactions.</div>
-  <div class="statgrid">
-    <div class="stat">Registered sellers<b>24</b></div>
-    <div class="stat">Listed products<b>318</b></div>
-    <div class="stat">Demo orders<b>76</b></div>
-  </div>
-  <div class="panel">
-    <h3>Marketplace commission model</h3>
-    <p>Proposed commission: <b>5%</b> of eligible completed sales.</p>
-    <p class="muted">Example: a ₦20,000 completed sale generates ₦1,000 gross marketplace commission before payment, refund, tax or operating costs.</p>
-  </div>
-  <div class="panel">
-    <h3>Admin checklist</h3>
-    <p>✓ Review seller applications</p>
-    <p>✓ Moderate product listings</p>
-    <p>✓ Monitor orders and disputes</p>
-    <p>○ Configure verified payment provider and split settlement</p>
+  <div id="seller-tools" class="hide">
+    <div class="panel"><h3>Upload a product</h3><form id="seller-product-form"><div class="field"><label>Product name</label><input id="product-name" required maxlength="120"></div><div class="field"><label>Description</label><textarea id="product-description"></textarea></div><div class="two"><div class="field"><label>Price (₦)</label><input id="product-price" type="number" min="1" step="0.01" required></div><div class="field"><label>Stock quantity</label><input id="product-stock" type="number" min="0" step="1" required></div></div><div class="field"><label>Product image (max 5MB)</label><input id="product-image" type="file" accept="image/*" required></div><button class="btn" id="upload-button" type="submit">Upload product</button><div id="upload-message" class="message"></div></form></div>
+    <div class="panel"><h3>Set delivery fee by state</h3><p class="muted">Enter the amount you charge to deliver an order to each state. Your fee is charged once per order, not once per product.</p><form id="seller-delivery-form"><div class="field"><label>State</label><select id="seller-delivery-state" required></select></div><div class="field"><label>Delivery fee (₦)</label><input id="seller-delivery-fee" type="number" min="0" step="0.01" required placeholder="Enter delivery fee"></div><button class="btn" type="submit">Save delivery fee</button><div id="seller-delivery-message" class="message"></div></form></div>
   </div>
 </section>
-
-<section id="customer-auth" class="hide">
-  <h2>Create Your CheapMart Account</h2>
-  <form id="signup-form">
-    <input id="signup-name" type="text" placeholder="Full name" required>
-    <input id="signup-phone" type="tel" placeholder="Phone number" required>
-    <input id="signup-email" type="email" placeholder="Email address" required>
-    <input id="signup-password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
-    <button type="submit">Create Account</button>
-  </form>
-  <p id="signup-message" role="status"></p>
-  <hr style="margin:25px 0">
-  <h2>Already have an account?</h2>
-  <form id="login-form">
-    <input id="login-email" type="email" placeholder="Email address" required>
-    <input id="login-password" type="password" placeholder="Password" required>
-    <button type="submit">Sign In</button>
-  </form>
-  <p id="login-message" role="status"></p>
-  <button id="logout-button" type="button" hidden>Sign Out</button>
-</section>
-
-<section id="customer-dashboard" class="hide">
-  <h2>My Account</h2>
-  <p>Welcome to your CheapMart account.</p>
-  <h3>My Profile</h3>
-  <p id="customer-name">Loading account details...</p>
-  <p id="customer-email"></p>
-  <h3>My Orders</h3>
-  <p id="customer-orders">Your orders will appear here.</p>
-</section>
-
 </main>
+<footer><strong>CheapMart Nigeria</strong><p>Shop smart. Save more.</p><span class="small">Payments are processed securely through our payment provider.</span></footer>
 
-<footer>
-  <div class="brand">Cheap<span>Mart</span></div>
-  <p>More Choice. Better Prices.</p>
-  <small>© 2026 CheapMart prototype · Nigeria</small>
-</footer>
-
-<!-- Load Supabase before using it -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://nyauljksqpskfnjsdkbm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_dXtmBubp9vmGPHxYi292Zg_g2ss182Z";
-
-if (!window.supabase) {
-  console.error("Supabase library did not load.");
-  alert("CheapMart connection library could not load. Please refresh.");
-} else {
-  window.cheapmartSupabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://nyauljksqpskfnjsdkbm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_dXtmBubp9vmGPHxYi292Z';
+const states = ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+const $ = id => document.getElementById(id);
+const client = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
+if (!client) { document.body.insertAdjacentHTML('afterbegin','<p style="padding:12px;background:#fee;color:#900">CheapMart could not connect to Supabase. Check your internet connection and configuration.</p>'); return; }
+window.cheapmartSupabase = client;
+let currentUser = null, currentProfile = null, products = [], cart = [];
+const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(id,text,ok=false){const el=$(id);if(el){el.textContent=text;el.className='message '+(ok?'ok':'error');}}
+function fillStates(id){const select=$(id);if(!select)return;select.innerHTML='<option value="">Select your state</option>'+states.map(s=>`<option value="${s}">${s}</option>`).join('');}
+fillStates('checkout-state');fillStates('seller-delivery-state');
+window.showPage = function(page){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));const target=$('page-'+page);if(target)target.classList.remove('hide');if(page==='cart')renderCart();if(page==='account')loadAccount();if(page==='seller')loadSeller();if(page==='checkout')renderCheckoutSummary();window.scrollTo({top:0,behavior:'smooth'});};
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('auth-nav').addEventListener('click',()=>showPage(currentUser?'account':'auth'));
+function updateAuthNav(){$('auth-nav').textContent=currentUser?'Account':'Login';}
+async function loadProducts(){
+  $('products').innerHTML='<div class="empty">Loading products...</div>';
+  const {data,error}=await client.from('products').select('id,name,description,price,stock,seller_id,image_url,created_at').order('created_at',{ascending:false});
+  if(error){$('products').innerHTML='<div class="empty">Unable to load products. '+escapeHtml(error.message)+'</div>';return;}
+  products=data||[];renderProducts();
 }
-
-let products = [];
-let category = 'All';
-let cart = {};
-
-const money = n => '₦' + Number(n).toLocaleString('en-NG');
-
-async function renderProducts(){
-  const grid = document.getElementById('productGrid');
-  grid.innerHTML = '<p>Loading products...</p>';
-
-  if (!window.cheapmartSupabase) {
-    grid.innerHTML = '<p>Connection unavailable. Please refresh.</p>';
-    return;
-  }
-
-  const { data, error } = await window.cheapmartSupabase
-    .from('products')
-    .select('id, name, description, price, stock, seller_id, image_url')
-    .order('created_at', { ascending: false });
-
-  if(error){
-    grid.innerHTML = '<p>Unable to load products. Please refresh.</p>';
-    console.error(error);
-    return;
-  }
-
-  products = data || [];
-
-  const q = (document.getElementById('search')?.value || '').toLowerCase();
-
-  const list = products.filter(x =>
-    x.name.toLowerCase().includes(q) ||
-    (x.description || '').toLowerCase().includes(q)
-  );
-
-  grid.innerHTML = list.map(x => `
-    <article class="card">
-      <div class="photo">${x.image_url ? '<img src="' + x.image_url + '" alt="' + x.name + '" style="width:100%;height:100%;object-fit:contain;">' : '🛍️'}</div>
-      <div class="info">
-        <h3>${x.name}</h3>
-        <p>${x.description || ''}</p>
-        <div class="price">${money(x.price)}</div>
-        <div class="seller">Sold by CheapMart seller</div>
-        <p>Stock: ${x.stock}</p>
-        <button class="add" onclick="addCart('${x.id}')">Add to cart</button>
-      </div>
-    </article>
-  `).join('') || '<p>No matching products found.</p>';
+function renderProducts(){
+  const term=($('search').value||'').trim().toLowerCase();
+  const shown=products.filter(p=>`${p.name||''} ${p.description||''}`.toLowerCase().includes(term));
+  $('products').innerHTML=shown.length?shown.map(p=>`<article class="product"><img src="${escapeHtml(p.image_url||'https://placehold.co/600x400?text=CheapMart')}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='https://placehold.co/600x400?text=Product'"><div class="pbody"><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><p class="muted">${escapeHtml(p.description||'')}</p><span class="muted">${Number(p.stock||0)} in stock</span><button class="btn" type="button" data-add="${escapeHtml(p.id)}" ${Number(p.stock||0)<=0?'disabled':''}>Add to cart</button></div></article>`).join(''):'<div class="empty">No products found.</div>';
+  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.add)));
 }
-
-function setCat(c){
-  category = c;
-  renderProducts();
+$('search').addEventListener('input',renderProducts);$('refresh-products').addEventListener('click',loadProducts);
+async function addToCart(productId){
+  if(!currentUser){showPage('auth');message('login-message','Please log in before adding items to your cart.');return;}
+  const existing=cart.find(i=>i.product_id===productId);
+  if(existing){await changeQuantity(productId,Number(existing.quantity)+1);return;}
+  const {error}=await client.from('cart_items').upsert({customer_id:currentUser.id,product_id:productId,quantity:1},{onConflict:'customer_id,product_id'});
+  if(error){alert('Could not add item: '+error.message);return;}await loadCart();
 }
-
-async function addCart(id){
-  const product = products.find(p => p.id === id);
-
-  if (!product) {
-    alert('Product not found.');
-    return;
-  }
-
-  const { data: { user }, error: userError } =
-    await window.cheapmartSupabase.auth.getUser();
-
-  if (userError || !user) {
-    alert('Please sign in before adding products to your saved cart.');
-    return;
-  }
-
-  const { data: existing, error: fetchError } =
-    await window.cheapmartSupabase
-      .from('cart_items')
-      .select('quantity')
-      .eq('customer_id', user.id)
-      .eq('product_id', id)
-      .maybeSingle();
-
-  if (fetchError) {
-    alert('Could not check your cart: ' + fetchError.message);
-    return;
-  }
-
-  const quantity = (existing?.quantity || 0) + 1;
-
-  if (quantity > product.stock) {
-    alert('Available stock limit reached.');
-    return;
-  }
-
-  const { error } = await window.cheapmartSupabase
-    .from('cart_items')
-    .upsert({
-      customer_id: user.id,
-      product_id: id,
-      quantity: quantity
-    }, {
-      onConflict: 'customer_id,product_id'
-    });
-
-  if (error) {
-    alert('Could not save item: ' + error.message);
-    return;
-  }
-
-  cart[id] = quantity;
-  updateCount();
-  alert(product.name + ' saved to your cart!');
+async function loadCart(){
+  if(!currentUser){cart=[];updateCartCount();return;}
+  const {data,error}=await client.from('cart_items').select('product_id,quantity,products(id,name,price,stock,image_url,seller_id)').eq('customer_id',currentUser.id);
+  if(error){console.error(error);return;}
+  cart=(data||[]).map(r=>({product_id:r.product_id,quantity:r.quantity,product:Array.isArray(r.products)?r.products[0]:r.products})).filter(r=>r.product);
+  updateCartCount();
 }
-
-function updateCount(){
-  document.getElementById('cartCount').textContent =
-    Object.values(cart).reduce((a,b) => a+b, 0);
+function updateCartCount(){$('cart-count').textContent=cart.reduce((n,i)=>n+Number(i.quantity),0);}
+async function changeQuantity(productId,quantity){
+  if(quantity<=0){const {error}=await client.from('cart_items').delete().eq('customer_id',currentUser.id).eq('product_id',productId);if(error)alert(error.message);}
+  else {const {error}=await client.from('cart_items').update({quantity}).eq('customer_id',currentUser.id).eq('product_id',productId);if(error)alert(error.message);}
+  await loadCart();renderCart();renderCheckoutSummary();
 }
-
-async function loadSavedCart(){
-  const { data: { user } } =
-    await window.cheapmartSupabase.auth.getUser();
-
-  if (!user) return;
-
-  const { data, error } =
-    await window.cheapmartSupabase
-      .from('cart_items')
-      .select('product_id, quantity')
-      .eq('customer_id', user.id);
-
-  if (error) {
-    console.error('Cart loading error:', error);
-    return;
-  }
-
-  cart = {};
-  (data || []).forEach(item => {
-    cart[item.product_id] = item.quantity;
-  });
-
-  updateCount();
-}
-
+function subtotal(){return cart.reduce((sum,i)=>sum+Number(i.product.price)*Number(i.quantity),0);}
 function renderCart(){
-  const items = Object.entries(cart);
-  const el = document.getElementById('cartBody');
-
-  if (!items.length) {
-    el.innerHTML = '<p>Your cart is empty.</p>';
-    return;
-  }
-
-  let total = 0;
-
-  el.innerHTML = items.map(([id, qty]) => {
-    const product = products.find(p => p.id === id);
-    if (!product) return '';
-
-    const subtotal = Number(product.price) * qty;
-    total += subtotal;
-
-    return `
-      <div class="cartline">
-        <div>
-          <b>${product.name}</b>
-          <p>${money(product.price)} each</p>
-          <button onclick="changeCartQuantity('${id}', -1)">−</button>
-          <b>${qty}</b>
-          <button onclick="changeCartQuantity('${id}', 1)">+</button>
-          <button onclick="removeCartItem('${id}')">Remove</button>
-        </div>
-        <b>${money(subtotal)}</b>
-      </div>
-    `;
-  }).join('') +
-  `<div class="row" style="padding:15px 0">
-    <b>Total</b>
-    <strong class="price">${money(total)}</strong>
-  </div>
-  <button class="btn" onclick="show('checkout')">Proceed to checkout</button>`;
+  if(!cart.length){$('cart-items').innerHTML='<div class="empty">Your cart is empty.</div>';$('cart-summary').innerHTML='';$('go-checkout').disabled=true;return;}
+  $('go-checkout').disabled=false;
+  $('cart-items').innerHTML=cart.map(i=>`<div class="cart-row"><div><strong>${escapeHtml(i.product.name)}</strong><div class="muted">${money(i.product.price)} each</div></div><div><input class="qty" type="number" min="0" max="${Number(i.product.stock||0)}" value="${Number(i.quantity)}" data-qty="${escapeHtml(i.product_id)}" aria-label="Quantity"><button class="btn danger" type="button" data-remove="${escapeHtml(i.product_id)}">Remove</button></div><strong>${money(Number(i.product.price)*Number(i.quantity))}</strong></div>`).join('');
+  $('cart-summary').innerHTML=`<p><strong>Product subtotal: ${money(subtotal())}</strong></p><p class="muted">Delivery is calculated at checkout after you select your state.</p>`;
+  document.querySelectorAll('[data-qty]').forEach(el=>el.addEventListener('change',()=>changeQuantity(el.dataset.qty,Math.min(Number(el.max),Number(el.value)))));
+  document.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>changeQuantity(el.dataset.remove,0)));
 }
-
-async function changeCartQuantity(id, change){
-  const product = products.find(p => p.id === id);
-  if (!product) return;
-
-  const nextQuantity = (cart[id] || 0) + change;
-
-  if (nextQuantity <= 0) {
-    await removeCartItem(id);
-    return;
-  }
-
-  if (nextQuantity > Number(product.stock)) {
-    alert('Available stock limit reached.');
-    return;
-  }
-
-  const { data: { user }, error: userError } =
-    await window.cheapmartSupabase.auth.getUser();
-
-  if (userError || !user) {
-    alert('Please sign in to update your cart.');
-    return;
-  }
-
-  const { error } = await window.cheapmartSupabase
-    .from('cart_items')
-    .update({ quantity: nextQuantity })
-    .eq('customer_id', user.id)
-    .eq('product_id', id);
-
-  if (error) {
-    alert('Could not update cart: ' + error.message);
-    return;
-  }
-
-  cart[id] = nextQuantity;
-  updateCount();
-  renderCart();
+$('go-checkout').addEventListener('click',()=>{if(!currentUser){showPage('auth');return;}showPage('checkout');});
+function renderCheckoutSummary(){$('checkout-summary').innerHTML=`<p>Products: <strong>${money(subtotal())}</strong></p><p class="muted">Delivery fees will be calculated by the secure order function.</p><p><strong>Final total shown before payment.</strong></p>`;}
+$('checkout-form').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser){showPage('auth');return;}if(!cart.length){message('checkout-message','Your cart is empty.');return;}
+  const button=$('pay-button');button.disabled=true;button.textContent='Preparing payment...';message('checkout-message','Creating your order...',true);
+  try{
+    const delivery_address=$('checkout-address').value.trim(),phone=$('checkout-phone').value.trim(),state=$('checkout-state').value;
+    const {data:orderId,error:orderError}=await client.rpc('create_marketplace_order',{p_delivery_address:delivery_address,p_phone:phone,p_state:state});
+    if(orderError)throw orderError;
+    const {data:payment,error:paymentError}=await client.functions.invoke('initialize-payment',{body:{order_id:orderId}});
+    if(paymentError)throw paymentError;
+    if(!payment||!payment.authorization_url)throw new Error('Payment could not be started. Please try again.');
+    window.location.assign(payment.authorization_url);
+  }catch(err){message('checkout-message',err.message||'Checkout failed. Please try again.');button.disabled=false;button.textContent='Proceed to secure payment';}
+});
+$('signup-form').addEventListener('submit',async e=>{
+ e.preventDefault();message('signup-message','Creating account...',true);
+ const {data,error}=await client.auth.signUp({email:$('signup-email').value.trim(),password:$('signup-password').value,options:{data:{full_name:$('signup-name').value.trim(),phone:$('signup-phone').value.trim()}}});
+ if(error){message('signup-message',error.message);return;}
+ message('signup-message',data.session?'Account created successfully.':'Account created. Check your email to confirm, then log in.',true);
+});
+$('login-form').addEventListener('submit',async e=>{
+ e.preventDefault();message('login-message','Signing in...',true);
+ const {error}=await client.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
+ if(error){message('login-message',error.message);return;}message('login-message','Login successful.',true);showPage('shop');
+});
+async function loadProfile(){
+ if(!currentUser){currentProfile=null;return;}
+ const {data,error}=await client.from('profiles').select('id,full_name,phone,role').eq('id',currentUser.id).maybeSingle();
+ if(error){console.warn('Profile lookup:',error.message);currentProfile=null;}else currentProfile=data;
 }
-
-async function removeCartItem(id){
-  const { data: { user }, error: userError } =
-    await window.cheapmartSupabase.auth.getUser();
-
-  if (userError || !user) {
-    alert('Please sign in to update your cart.');
-    return;
-  }
-
-  const { error } = await window.cheapmartSupabase
-    .from('cart_items')
-    .delete()
-    .eq('customer_id', user.id)
-    .eq('product_id', id);
-
-  if (error) {
-    alert('Could not remove item: ' + error.message);
-    return;
-  }
-
-  delete cart[id];
-  updateCount();
-  renderCart();
+async function loadAccount(){
+ if(!currentUser){$('account-status').innerHTML='Please <button class="btn" type="button" onclick="showPage(\\'auth\\')">log in</button> to view your account.';$('my-orders').textContent='Sign in to view your orders.';return;}
+ await loadProfile();
+ $('account-status').innerHTML=`<p><strong>${escapeHtml(currentProfile?.full_name||currentUser.email)}</strong></p><p class="muted">${escapeHtml(currentUser.email)}</p><p>Account type: <span class="pill">${escapeHtml(currentProfile?.role||'customer')}</span></p><button class="btn secondary" id="logout-button" type="button">Log out</button>`;
+ $('logout-button').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error)alert(error.message);});
+ const {data,error}=await client.from('orders').select('id,total_amount,delivery_total,status,created_at').eq('customer_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ $('my-orders').innerHTML=error?`Unable to load orders: ${escapeHtml(error.message)}`:(data?.length?data.map(o=>`<div class="cart-row"><div><strong>Order ${escapeHtml(o.id.slice(0,8))}</strong><div class="muted">${new Date(o.created_at).toLocaleString()}</div></div><div><strong>${money(Number(o.total_amount)+Number(o.delivery_total||0))}</strong><div class="pill">${escapeHtml(o.status)}</div></div></div>`).join(''):'No orders yet.');
 }
-
-function show(page){
-  document.querySelectorAll('main>section').forEach(s =>
-    s.classList.add('hide')
-  );
-
-  document.getElementById(page).classList.remove('hide');
-
-  document.querySelectorAll('[data-page]').forEach(b =>
-    b.classList.toggle('active', b.dataset.page === page)
-  );
-
-  if(page === 'cart') renderCart();
-
-  window.scrollTo({top:0, behavior:'smooth'});
+$('seller-application-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser){showPage('auth');return;}
+ message('application-message','Submitting application...',true);
+ const {error}=await client.from('seller_applications').insert({user_id:currentUser.id,business_name:$('business-name').value.trim(),phone:$('business-phone').value.trim(),business_address:$('business-address').value.trim(),status:'pending'});
+ if(error){message('application-message',error.message);return;}message('application-message','Application submitted. Your seller access must be approved before you can upload products.',true);$('seller-application-form').reset();
+});
+async function loadSeller(){
+ if(!currentUser){$('seller-access').innerHTML='Please log in to apply or manage a seller account.';$('seller-tools').classList.add('hide');$('seller-application-panel').classList.remove('hide');return;}
+ await loadProfile();
+ const isSeller=currentProfile?.role==='seller';
+ $('seller-access').innerHTML=isSeller?'<span class="pill">Approved seller</span><p>You can upload products and manage delivery fees below.</p>':'<span class="pill">Customer account</span><p>Submit a seller application. Upload tools become available after your account is approved.</p>';
+ $('seller-tools').classList.toggle('hide',!isSeller);$('seller-application-panel').classList.toggle('hide',isSeller);
 }
-
-/* Customer registration */
-document.getElementById("signup-form").addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const message = document.getElementById("signup-message");
-  const button = this.querySelector("button");
-
-  const fullName = document.getElementById("signup-name").value.trim();
-  const phone = document.getElementById("signup-phone").value.trim();
-  const email = document.getElementById("signup-email").value.trim();
-  const password = document.getElementById("signup-password").value;
-
-  button.disabled = true;
-  button.textContent = "Creating account...";
-
-  try {
-    const { data, error } = await window.cheapmartSupabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName, phone: phone }
-      }
-    });
-
-    if(error) throw error;
-
-    message.textContent = data.session
-      ? "Account created successfully! You can now sign in."
-      : "Registration successful! Please check your email to confirm your account.";
-
-    this.reset();
-  } catch(error) {
-    message.textContent = "Registration failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Create Account";
-  }
+$('seller-product-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser||currentProfile?.role!=='seller'){message('upload-message','Only approved sellers can upload products.');return;}
+ const button=$('upload-button'),file=$('product-image').files[0];if(!file){message('upload-message','Choose a product image.');return;}
+ if(!file.type.startsWith('image/')){message('upload-message','Please select an image file.');return;}if(file.size>5*1024*1024){message('upload-message','Image must be smaller than 5MB.');return;}
+ button.disabled=true;button.textContent='Uploading...';message('upload-message','Uploading product...',true);
+ try{
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=`${currentUser.id}/${Date.now()}.${ext}`;
+  const {error:uploadError}=await client.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;
+  const {data:urlData}=client.storage.from('product-images').getPublicUrl(path);
+  const {error}=await client.from('products').insert({name:$('product-name').value.trim(),description:$('product-description').value.trim(),price:Number($('product-price').value),stock:Number($('product-stock').value),seller_id:currentUser.id,image_url:urlData.publicUrl});
+  if(error)throw error;$('seller-product-form').reset();message('upload-message','Product uploaded successfully!',true);await loadProducts();
+ }catch(err){message('upload-message','Upload failed: '+(err.message||'Unknown error'));}
+ finally{button.disabled=false;button.textContent='Upload product';}
 });
-
-/* Customer login */
-document.getElementById("login-form").addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const message = document.getElementById("login-message");
-  const button = this.querySelector("button");
-
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
-
-  button.disabled = true;
-  button.textContent = "Signing in...";
-
-  try {
-    const { error } = await window.cheapmartSupabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if(error) throw error;
-
-    message.textContent = "Welcome back! You are successfully signed in.";
-    this.reset();
-  } catch(error) {
-    message.textContent = "Login failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Sign In";
-  }
+$('seller-delivery-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!currentUser||currentProfile?.role!=='seller'){message('seller-delivery-message','Only approved sellers can save delivery fees.');return;}
+ const state=$('seller-delivery-state').value,fee=Number($('seller-delivery-fee').value);
+ if(!state||!Number.isFinite(fee)||fee<0){message('seller-delivery-message','Enter a valid state and delivery fee.');return;}
+ const {error}=await client.from('seller_delivery_rates').upsert({seller_id:currentUser.id,state,delivery_fee:fee},{onConflict:'seller_id,state'});
+ if(error){message('seller-delivery-message',error.message);return;}message('seller-delivery-message','Delivery fee saved successfully.',true);$('seller-delivery-fee').value='';
 });
-
-/* Sign out and restore cart */
-const logoutButton = document.getElementById("logout-button");
-const loginMessage = document.getElementById("login-message");
-
-window.cheapmartSupabase.auth.getSession().then(({ data }) => {
-  logoutButton.hidden = !data.session;
-  if (data.session) loadSavedCart();
-});
-
-window.cheapmartSupabase.auth.onAuthStateChange((event, session) => {
-  logoutButton.hidden = !session;
-
-  if (session) {
-    setTimeout(() => loadSavedCart(), 0);
-  } else {
-    cart = {};
-    updateCount();
-  }
-});
-
-logoutButton.addEventListener("click", async () => {
-  const { error } = await window.cheapmartSupabase.auth.signOut();
-
-  if (error) {
-    loginMessage.textContent = "Sign out failed: " + error.message;
-    return;
-  }
-
-  loginMessage.textContent = "You have signed out successfully.";
-});
-
-/* Customer dashboard */
-async function loadCustomerDashboard() {
-  const nameElement = document.getElementById("customer-name");
-  const emailElement = document.getElementById("customer-email");
-  const ordersElement = document.getElementById("customer-orders");
-
-  nameElement.textContent = "Loading account details...";
-
-  const { data: { user }, error } =
-    await window.cheapmartSupabase.auth.getUser();
-
-  if (error || !user) {
-    nameElement.textContent = "Please sign in to view your account.";
-    emailElement.textContent = "";
-    ordersElement.textContent = "";
-    return;
-  }
-
-  emailElement.textContent = "Email: " + user.email;
-
-  const { data: profile, error: profileError } =
-    await window.cheapmartSupabase
-      .from("profiles")
-      .select("full_name, phone")
-      .eq("id", user.id)
-      .single();
-
-  if (profileError) {
-    nameElement.textContent = "Name: " + (user.user_metadata.full_name || "Customer");
-  } else {
-    nameElement.textContent = "Name: " + (profile.full_name || "Customer");
-    if (profile.phone) {
-      emailElement.textContent += " | Phone: " + profile.phone;
-    }
-  }
-
-  const { data: orders, error: ordersError } =
-    await window.cheapmartSupabase
-      .from("orders")
-      .select("id, total_amount, status, created_at")
-      .eq("customer_id", user.id)
-      .order("created_at", { ascending: false });
-
-  if (ordersError) {
-    ordersElement.textContent = "Unable to load your orders.";
-  } else if (!orders || orders.length === 0) {
-    ordersElement.textContent = "You have not placed any orders yet.";
-  } else {
-    ordersElement.textContent = orders.map(order =>
-      "Order #" + order.id.slice(0, 8) +
-      " | ₦" + Number(order.total_amount).toLocaleString("en-NG") +
-      " | Status: " + order.status
-    ).join(" | ");
-  }
-}
-
-document.querySelector('[data-page="customer-dashboard"]')
-  .addEventListener("click", loadCustomerDashboard);
-
-/* Seller application */
-document.getElementById("seller-application-form")
-.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const button = this.querySelector("button");
-  const message = document.getElementById("seller-message");
-
-  button.disabled = true;
-  button.textContent = "Submitting...";
-  message.textContent = "";
-
-  try {
-    const { data: { user }, error: userError } =
-      await window.cheapmartSupabase.auth.getUser();
-
-    if (userError || !user) {
-      throw new Error("Please sign in before applying.");
-    }
-
-    const { error } = await window.cheapmartSupabase
-      .from("seller_applications")
-      .insert({
-        user_id: user.id,
-        business_name: document.getElementById("seller-business-name").value.trim(),
-        phone: document.getElementById("seller-phone").value.trim(),
-        business_address: document.getElementById("seller-address").value.trim(),
-        status: "pending"
-      });
-
-    if (error) throw error;
-
-    message.textContent = "Application submitted successfully! Awaiting approval.";
-    this.reset();
-  } catch (error) {
-    message.textContent = "Submission failed: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Submit Seller Application";
-  }
-});
-
-
-/* CheapMart: Create customer order */
-document.getElementById('checkout-form')
-.addEventListener('submit', async function(e) {
-  e.preventDefault();
-
-  const phone = document.getElementById('checkout-phone').value.trim();
-  const address = document.getElementById('checkout-address').value.trim();
-const state = document.getElementById('checkout-state').value.trim();
-  if (!phone || !address || !state) { 
-    alert('Please complete all delivery details.');
-    return;
-  }
-
-  const button = this.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = 'Creating order...';
-
-  try {
-    const { data: userData, error: userError } =
-      await window.cheapmartSupabase.auth.getUser();
-
-    if (userError || !userData.user) {
-      throw new Error('Please log in before placing an order.');
-    }
-
-    const { data, error } =
-      await window.cheapmartSupabase.rpc(
-        'create_marketplace_order',
-        {
-          p_delivery_address: address,
-p_phone: phone,
-p_state: state 
-        }
-      );
-
-    if (error) throw error;
-
-    const { data: sessionData, error: sessionError } =
-  await window.cheapmartSupabase.auth.getSession();
-
-if (sessionError || !sessionData.session?.access_token) {
-  throw new Error('Please log in again before making payment.');
-}
-
-const { data: payment, error: paymentError } =
-  await window.cheapmartSupabase.functions.invoke(
-    'initialize-payment',
-    {
-      body: { order_id: data },
-      headers: {
-        Authorization: `Bearer ${sessionData.session.access_token}`
-      }
-    }
-  );
-
-if (paymentError) {
-  let detail = paymentError.message;
-
-  try {
-    const response = paymentError.context;
-    if (response && typeof response.clone === 'function') {
-      const body = await response.clone().json();
-      detail = body.message || body.error || JSON.stringify(body);
-    }
-  } catch {}
-
-  throw new Error('Payment error: ' + detail);
-}
-
-if (!payment || !payment.authorization_url) {
-  throw new Error('Unable to start payment. Please try again.');
-}
-
-window.location.assign(payment.authorization_url);
-
-if (paymentError) throw paymentError;
-
-if (!payment || !payment.authorization_url) {
-  throw new Error('Unable to start payment. Please try again.');
-}
-
-window.location.assign(payment.authorization_url);
-
-  } catch (error) {
-    alert('Order error: ' + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Continue';
-  }
-});
-
-
-/* Seller product upload */
-document.getElementById('seller-product-form').addEventListener('submit', async function(e) {
-  e.preventDefault();
-
-  const form = this;
-  const button = form.querySelector('button[type="submit"]');
-  const message = document.getElementById('seller-product-message');
-
-  button.disabled = true;
-  button.textContent = 'Uploading...';
-  message.textContent = '';
-
-  let uploadedPath = null;
-
-  try {
-    const { data: { user }, error: authError } =
-      await window.cheapmartSupabase.auth.getUser();
-
-    if (authError || !user) {
-      throw new Error('Please sign in first.');
-    }
-
-    const { data: profile, error: profileError } =
-      await window.cheapmartSupabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
-
-    if (profileError || !profile || profile.role !== 'seller') {
-      throw new Error('Only approved sellers can upload products.');
-    }
-
-    const name = document.getElementById('product-name').value.trim();
-    const description = document.getElementById('product-description').value.trim();
-    const price = Number(document.getElementById('product-price').value);
-    const stock = Number(document.getElementById('product-stock').value);
-    const file = document.getElementById('product-image').files[0];
-
-    if (!name || !description || !file || price <= 0 || stock < 0) {
-      throw new Error('Please complete all fields correctly.');
-    }
-
-    if (!file.type.startsWith('image/')) {
-      throw new Error('Please select an image file.');
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error('Image must be smaller than 5 MB.');
-    }
-
-    const extension = file.name.split('.').pop().toLowerCase();
-    const path = user.id + '/' + Date.now() + '.' + extension;
-
-    const { error: uploadError } =
-      await window.cheapmartSupabase.storage
-        .from('product-images')
-        .upload(path, file);
-
-    if (uploadError) throw uploadError;
-
-    uploadedPath = path;
-
-    const { data: imageData } =
-      window.cheapmartSupabase.storage
-        .from('product-images')
-        .getPublicUrl(path);
-
-    const { error: insertError } =
-      await window.cheapmartSupabase
-        .from('products')
-        .insert({
-          name: name,
-          description: description,
-          price: price,
-          stock: stock,
-          seller_id: user.id,
-          image_url: imageData.publicUrl
-        });
-
-    if (insertError) throw insertError;
-
-    message.textContent = 'Product uploaded successfully!';
-    form.reset();
-    await renderProducts();
-
-  } catch (error) {
-    message.textContent = 'Upload failed: ' + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Upload Product';
-  }
-});
-  /* Seller delivery fee management */
-document.getElementById('seller-delivery-form')
-.addEventListener('submit', async function(e) {
-  e.preventDefault();
-
-  const form = this;
-  const button = form.querySelector('button[type="submit"]');
-  const message = document.getElementById('seller-delivery-message');
-
-  const state = document.getElementById('seller-delivery-state').value;
-  const fee = Number(document.getElementById('seller-delivery-fee').value);
-
-  button.disabled = true;
-  button.textContent = 'Saving...';
-  message.textContent = '';
-
-  try {
-    const { data: { user }, error: authError } =
-      await window.cheapmartSupabase.auth.getUser();
-
-    if (authError || !user) {
-      throw new Error('Please sign in first.');
-    }
-
-    const { data: profile, error: profileError } =
-      await window.cheapmartSupabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
-
-    if (profileError || !profile || profile.role !== 'seller') {
-      throw new Error('Only approved sellers can set delivery fees.');
-    }
-
-    if (!state || !Number.isFinite(fee) || fee < 0) {
-      throw new Error('Please enter a valid state and delivery fee.');
-    }
-
-    const { error } = await window.cheapmartSupabase
-      .from('seller_delivery_rates')
-      .upsert({
-        seller_id: user.id,
-        state: state,
-        delivery_fee: fee
-      }, {
-        onConflict: 'seller_id,state'
-      });
-
-    if (error) throw error;
-
-    message.textContent = 'Delivery fee saved successfully!';
-    form.reset();
-
-  } catch (error) {
-    message.textContent = 'Save failed: ' + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Save delivery fee';
-  }
-});
-
-/* Load products only after Supabase has been initialized */
-renderProducts();
+client.auth.onAuthStateChange((_event,session)=>{setTimeout(async()=>{currentUser=session?.user||null;updateAuthNav();await loadCart();if(currentUser)await loadProfile();else currentProfile=null;},0);});
+(async()=>{const {data:{session}}=await client.auth.getSession();currentUser=session?.user||null;updateAuthNav();if(currentUser)await loadProfile();await loadCart();await loadProducts();})();
+})();
 </script>
-
 </body>
 </html>
