@@ -105,6 +105,8 @@ const $ = id => document.getElementById(id);
 const client = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
 if (!client) { document.body.insertAdjacentHTML('afterbegin','<p style="padding:12px;background:#fee;color:#900">CheapMart could not connect to Supabase. Check your internet connection and configuration.</p>'); return; }
 window.cheapmartSupabase = client;
+  console.log('CHEAPMART: SUPABASE CLIENT INITIALIZED');
+alert('CHEAPMART: SUPABASE CLIENT INITIALIZED');
 let currentUser = null, currentProfile = null, products = [], cart = [];
 const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
