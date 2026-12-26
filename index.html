@@ -84,6 +84,17 @@
 <footer><strong>CheapMart Nigeria</strong><p>Shop smart. Save more.</p><span class="small">Payments are processed securely through our payment provider.</span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+  const p = document.createElement('p');
+  p.style.cssText = 'background:#fff3cd;color:#222;padding:12px;font-weight:bold;';
+  p.textContent = 'CDN TEST: ' +
+    (window.supabase && typeof window.supabase.createClient === 'function'
+      ? 'SUPABASE LOADED'
+      : 'SUPABASE NOT LOADED');
+  document.body.prepend(p);
+});
+  </script>
 <script>
 (() => {
 'use strict';
