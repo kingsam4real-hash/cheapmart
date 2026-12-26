@@ -548,6 +548,17 @@ function renderProducts(){
 $('search').addEventListener('input',renderProducts);
 $('refresh-products').addEventListener('click',loadProducts);
 
+function showCartToast(){
+  const toast = $('cart-toast');
+  toast.classList.add('show');
+
+  clearTimeout(window.cartToastTimer);
+
+  window.cartToastTimer = setTimeout(()=>{
+    toast.classList.remove('show');
+  },2000);
+}
+
 async function addToCart(productId){
   if(!currentUser){
     showPage('auth');
@@ -559,6 +570,7 @@ async function addToCart(productId){
 
   if(existing){
     await changeQuantity(productId,Number(existing.quantity)+1);
+    showCartToast();
     return;
   }
 
@@ -574,70 +586,7 @@ async function addToCart(productId){
   }
 
   await loadCart();
-}
-
-async function loadCart(){
-  if(!currentUser){
-    cart = [];
-    updateCartCount();
-    return;
-  }
-
-  const {data,error} = await client
-    .from('cart_items')
-    .select('product_id,quantity,products(id,name,price,stock,image_url,seller_id)')
-    .eq('customer_id',currentUser.id);
-
-  if(error){
-    console.error(error);
-    return;
-  }
-
-  cart = (data||[])
-    .map(r=>({
-      product_id:r.product_id,
-      quantity:r.quantity,
-      product:Array.isArray(r.products)?r.products[0]:r.products
-    }))
-    .filter(r=>r.product);
-
-  updateCartCount();
-}
-
-function updateCartCount(){
-  $('cart-count').textContent =
-    cart.reduce((n,i)=>n+Number(i.quantity),0);
-}
-
-async function changeQuantity(productId,quantity){
-  if(quantity<=0){
-    const {error} = await client
-      .from('cart_items')
-      .delete()
-      .eq('customer_id',currentUser.id)
-      .eq('product_id',productId);
-
-    if(error)alert(error.message);
-
-  }else{
-    const {error} = await client
-      .from('cart_items')
-      .update({quantity})
-      .eq('customer_id',currentUser.id)
-      .eq('product_id',productId);
-
-    if(error)alert(error.message);
-  }
-
-  await loadCart();
-  renderCart();
-  renderCheckoutSummary();
-}
-
-function subtotal(){
-  return cart.reduce((sum,i)=>
-    sum+Number(i.product.price)*Number(i.quantity),0
-  );
+  showCartToast();
 }
 
 function renderCart(){
