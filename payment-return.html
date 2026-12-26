@@ -87,10 +87,12 @@
           "<strong>Payment successful!</strong><br>" +
           "Your order has been confirmed.";
 
-      } catch (error) {
+            } catch (error) {
         console.error(error);
         message.textContent =
-  "Verification error: " + (error?.message || String(error));
+          "Verification error: " + (error?.message || String(error));
+      }
+    }
 
     verifyPayment();
   </script>
