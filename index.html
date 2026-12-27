@@ -963,7 +963,48 @@ $('seller-application-form').addEventListener('submit',async e=>{
 
   $('seller-application-form').reset();
 });
+async function loadSellerProducts(){
+  const box = $('seller-products');
 
+  if(!currentUser){
+    box.innerHTML = '<p class="muted">Please log in to view your products.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p class="muted">Loading your products...</p>';
+
+  const {data,error} = await client
+    .from('products')
+    .select('id,name,price,stock,image_url,created_at')
+    .eq('seller_id',currentUser.id)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.innerHTML = '<p class="error">Unable to load products: ' +
+      escapeHtml(error.message) + '</p>';
+    return;
+  }
+
+  if(!data || !data.length){
+    box.innerHTML = '<p class="muted">You have not uploaded any products yet.</p>';
+    return;
+  }
+
+  box.innerHTML = data.map(p=>`
+    <div class="cart-row">
+      <div style="display:flex;gap:10px;align-items:center">
+        <img src="${escapeHtml(p.image_url||'')}"
+          alt="${escapeHtml(p.name)}"
+          style="width:65px;height:65px;object-fit:cover;border-radius:8px">
+        <div>
+          <strong>${escapeHtml(p.name)}</strong>
+          <div class="price">${money(p.price)}</div>
+          <div class="muted">Stock: ${Number(p.stock)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
 async function loadSeller(){
   if(!currentUser){
     $('seller-access').innerHTML =
@@ -984,7 +1025,7 @@ async function loadSeller(){
   $('seller-tools').classList.toggle('hide',!isSeller);
   $('seller-application-panel').classList.toggle('hide',isSeller);
 }
-
+if(isSeller) await loadSellerProducts();
 $('seller-product-form').addEventListener('submit',async e=>{
   e.preventDefault();
 
@@ -1053,6 +1094,7 @@ $('seller-product-form').addEventListener('submit',async e=>{
     message('upload-message','Product uploaded successfully!',true);
 
     await loadProducts();
+await loadSellerProducts();
 
   }catch(err){
     message('upload-message','Upload failed: '+(err.message||'Unknown error'));
