@@ -1071,16 +1071,22 @@ window.toggleSellerProduct = async function(id,activate){
 
   if(!confirm('Are you sure you want to '+action+' this product?'))return;
 
-  const {error} = await client
-    .from('products')
-    .update({is_active:activate})
-    .eq('id',id)
-    .eq('seller_id',currentUser.id);
+  const {data,error} = await client
+  .from('products')
+  .update({is_active:activate})
+  .eq('id',id)
+  .eq('seller_id',currentUser.id)
+  .select('id,is_active')
+  .single();
+  if(error || !data){
+  alert('Product status update failed: '+(error?.message || 'No product was updated.'));
+  return;
+}
 
-  if(error){
-    alert('Product status update failed: '+error.message);
-    return;
-  }
+if(data.is_active !== activate){
+  alert('The database did not save the requested product status.');
+  return;
+}
 
   alert('Product '+(activate?'reactivated':'deactivated')+' successfully!');
   await loadProducts();
