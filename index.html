@@ -963,6 +963,7 @@ $('seller-application-form').addEventListener('submit',async e=>{
 
   $('seller-application-form').reset();
 });
+
 async function loadSellerProducts(){
   const box = $('seller-products');
 
@@ -975,7 +976,7 @@ async function loadSellerProducts(){
 
   const {data,error} = await client
     .from('products')
-    .select('id,name,price,stock,image_url,created_at')
+    .select('id,name,price,stock,image_url,created_at,is_active')
     .eq('seller_id',currentUser.id)
     .order('created_at',{ascending:false});
 
@@ -998,18 +999,20 @@ async function loadSellerProducts(){
           style="width:65px;height:65px;object-fit:cover;border-radius:8px">
         <div>
           <strong>${escapeHtml(p.name)}</strong>
+          <div class="price">${money(p.price)}</div>
           <div class="muted">Stock: ${Number(p.stock)}</div>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-  <button type="button" onclick="editSellerProduct('${p.id}')">Edit</button>
-<button type="button" onclick="toggleSellerProduct('${p.id}',${!p.is_active})">
-  ${p.is_active ? 'Deactivate' : 'Reactivate'}
-</button>
-</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" onclick="editSellerProduct('${p.id}')">Edit</button>
+            <button type="button" onclick="toggleSellerProduct('${p.id}',${!p.is_active})">
+              ${p.is_active ? 'Deactivate' : 'Reactivate'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
   `).join('');
 }
+
   
 async function loadSeller(){
   if(!currentUser){
