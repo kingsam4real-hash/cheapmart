@@ -998,13 +998,17 @@ async function loadSellerProducts(){
           style="width:65px;height:65px;object-fit:cover;border-radius:8px">
         <div>
           <strong>${escapeHtml(p.name)}</strong>
-          <div class="price">${money(p.price)}</div>
           <div class="muted">Stock: ${Number(p.stock)}</div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button type="button" onclick="editSellerProduct('${p.id}')">Edit</button>
+  <button type="button" onclick="deleteSellerProduct('${p.id}')">Delete</button>
+</div>
         </div>
       </div>
     </div>
   `).join('');
 }
+  
 async function loadSeller(){
   if(!currentUser){
     $('seller-access').innerHTML =
@@ -1013,7 +1017,71 @@ async function loadSeller(){
     $('seller-application-panel').classList.remove('hide');
     return;
   }
+window.editSellerProduct = async function(id){
+  if(!currentUser||currentProfile?.role!=='seller'){
+    alert('Only approved sellers can edit products.');
+    return;
+  }
 
+  const name = prompt('Enter the new product name:');
+  if(name===null)return;
+
+  const price = prompt('Enter the new price:');
+  if(price===null)return;
+
+  const stock = prompt('Enter the new stock quantity:');
+  if(stock===null)return;
+
+  if(!name.trim()||!Number.isFinite(Number(price))||
+     Number(price)<=0||!Number.isInteger(Number(stock))||
+     Number(stock)<0){
+    alert('Enter a valid name, price and stock quantity.');
+    return;
+  }
+
+  const {error} = await client
+    .from('products')
+    .update({
+      name:name.trim(),
+      price:Number(price),
+      stock:Number(stock)
+    })
+    .eq('id',id)
+    .eq('seller_id',currentUser.id);
+
+  if(error){
+    alert('Update failed: '+error.message);
+    return;
+  }
+
+  alert('Product updated successfully!');
+  await loadProducts();
+  await loadSellerProducts();
+};
+
+window.deleteSellerProduct = async function(id){
+  if(!currentUser||currentProfile?.role!=='seller'){
+    alert('Only approved sellers can delete products.');
+    return;
+  }
+
+  if(!confirm('Are you sure you want to delete this product?'))return;
+
+  const {error} = await client
+    .from('products')
+    .delete()
+    .eq('id',id)
+    .eq('seller_id',currentUser.id);
+
+  if(error){
+    alert('Delete failed: '+error.message);
+    return;
+  }
+
+  alert('Product deleted successfully!');
+  await loadProducts();
+  await loadSellerProducts();
+};
   await loadProfile();
 
   const isSeller = currentProfile?.role==='seller';
