@@ -491,10 +491,10 @@ async function loadProducts(){
 
   try{
     const request = client
-      .from('products')
-      .select('id,name,description,price,stock,seller_id,image_url,created_at')
-      .order('created_at',{ascending:false});
-
+  .from('products')
+  .select('id,name,description,price,stock,seller_id,image_url,created_at,is_active')
+  .eq('is_active',true)
+  .order('created_at',{ascending:false});
     const timeout = new Promise((_,reject)=>{
       setTimeout(()=>reject(new Error('Supabase request timed out.')),12000);
     });
@@ -1001,7 +1001,9 @@ async function loadSellerProducts(){
           <div class="muted">Stock: ${Number(p.stock)}</div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
   <button type="button" onclick="editSellerProduct('${p.id}')">Edit</button>
-  <button type="button" onclick="deleteSellerProduct('${p.id}')">Delete</button>
+<button type="button" onclick="toggleSellerProduct('${p.id}',${!p.is_active})">
+  ${p.is_active ? 'Deactivate' : 'Reactivate'}
+</button>
 </div>
         </div>
       </div>
@@ -1059,26 +1061,28 @@ window.editSellerProduct = async function(id){
   await loadSellerProducts();
 };
 
-window.deleteSellerProduct = async function(id){
+window.toggleSellerProduct = async function(id,activate){
   if(!currentUser||currentProfile?.role!=='seller'){
-    alert('Only approved sellers can delete products.');
+    alert('Only approved sellers can manage products.');
     return;
   }
 
-  if(!confirm('Are you sure you want to delete this product?'))return;
+  const action = activate ? 'reactivate' : 'deactivate';
+
+  if(!confirm('Are you sure you want to '+action+' this product?'))return;
 
   const {error} = await client
     .from('products')
-    .delete()
+    .update({is_active:activate})
     .eq('id',id)
     .eq('seller_id',currentUser.id);
 
   if(error){
-    alert('Delete failed: '+error.message);
+    alert('Product status update failed: '+error.message);
     return;
   }
 
-  alert('Product deleted successfully!');
+  alert('Product '+(activate?'reactivated':'deactivated')+' successfully!');
   await loadProducts();
   await loadSellerProducts();
 };
