@@ -1022,10 +1022,11 @@ async function loadSeller(){
     ? '<span class="pill">Approved seller</span><p>You can upload products and manage delivery fees below.</p>'
     : '<span class="pill">Customer account</span><p>Submit a seller application. Upload tools become available after your account is approved.</p>';
 
-  $('seller-tools').classList.toggle('hide',!isSeller);
+    $('seller-tools').classList.toggle('hide',!isSeller);
   $('seller-application-panel').classList.toggle('hide',isSeller);
+
+  if(isSeller) await loadSellerProducts();
 }
-if(isSeller) await loadSellerProducts();
 $('seller-product-form').addEventListener('submit',async e=>{
   e.preventDefault();
 
