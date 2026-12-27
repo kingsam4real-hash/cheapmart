@@ -706,13 +706,53 @@ $('go-checkout').addEventListener('click',()=>{
   showPage('checkout');
 });
 
-function renderCheckoutSummary(){
-  $('checkout-summary').innerHTML = `
+async function renderCheckoutSummary(){
+  const summary = $('checkout-summary');
+  const state = $('checkout-state').value;
+
+  summary.innerHTML = `
     <p>Products: <strong>${money(subtotal())}</strong></p>
-    <p class="muted">Delivery fees will be calculated by the secure order function.</p>
-    <p><strong>Final total shown before payment.</strong></p>
+    <p class="muted">Select your delivery state to calculate delivery.</p>
+  `;
+
+  if(!state || !currentUser || !cart.length) return;
+
+  summary.innerHTML = `
+    <p>Products: <strong>${money(subtotal())}</strong></p>
+    <p class="muted">Calculating delivery fee...</p>
+  `;
+
+  const {data,error} = await client.rpc(
+    'get_checkout_summary',
+    {p_state:state}
+  );
+
+  if(error){
+    summary.innerHTML += `
+      <p class="muted">Unable to calculate delivery fee: ${escapeHtml(error.message)}</p>
+    `;
+    return;
+  }
+
+  const result = Array.isArray(data) ? data[0] : data;
+
+  if(!result) return;
+
+  if(!result.delivery_configured){
+    summary.innerHTML = `
+      <p>Products: <strong>${money(result.product_subtotal)}</strong></p>
+      <p class="muted">This seller has not configured delivery for this state.</p>
+    `;
+    return;
+  }
+
+  summary.innerHTML = `
+    <p>Products: <strong>${money(result.product_subtotal)}</strong></p>
+    <p>Delivery fee: <strong>${money(result.delivery_total)}</strong></p>
+    <p><strong>Final total: ${money(result.grand_total)}</strong></p>
   `;
 }
+  $('checkout-state').addEventListener('change',renderCheckoutSummary);
 
 $('checkout-form').addEventListener('submit',async e=>{
   e.preventDefault();
