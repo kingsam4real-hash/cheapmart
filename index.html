@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#16834a">
 <title>CheapMart Nigeria | Shop Smart</title>
-  
-
 
 <style>
 :root{--green:#16834a;--dark:#105d36;--lime:#d9f99d;--ink:#17251d;--muted:#64736a;--line:#e4ebe6;--bg:#f6faf7;--white:#fff;--danger:#b42318}
@@ -16,42 +13,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-app
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .top{background:var(--green);color:white;padding:13px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:-.7px;
-  color:white;
-}
-
-.brand-logo{
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  background:#ffffff;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-}
-
-.brand-logo svg{
-  width:25px;
-  height:25px;
-  fill:none;
-  stroke:#105d36;
-  stroke-width:2;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-
-.cart-icon{
-  font-size:18px;
-}
-
+.brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:900;letter-spacing:-.7px;color:white}
+.brand-logo{width:38px;height:38px;border-radius:50%;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-logo svg{width:25px;height:25px;fill:none;stroke:#105d36;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cart-icon{font-size:18px}
 .brand span{color:var(--lime)}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .nav button,.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700}
@@ -96,37 +61,59 @@ button{cursor:pointer}
 .empty{text-align:center;padding:32px;color:var(--muted)}
 footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-align:center}
 .small{font-size:12px;color:var(--muted)}
+
+#cart-toast{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#16834a;
+  color:white;
+  padding:12px 20px;
+  border-radius:25px;
+  font-size:14px;
+  font-weight:700;
+  box-shadow:0 4px 15px #0003;
+  opacity:0;
+  visibility:hidden;
+  transition:.25s ease;
+  z-index:9999;
+  white-space:nowrap;
+}
+#cart-toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translateX(-50%) translateY(0);
+}
+
 @media(max-width:700px){
- .hero{grid-template-columns:1fr;padding:30px 5%}
- .hero-art{display:none}
- .two{grid-template-columns:1fr}
- .top{align-items:flex-start}
- .nav{width:100%}
- .nav button{flex:1}
- 
-.nav button .cart-icon{
-  display:inline-block;
-  margin-right:4px;
-  filter:brightness(0) invert(1);
+  .hero{grid-template-columns:1fr;padding:30px 5%}
+  .hero-art{display:none}
+  .two{grid-template-columns:1fr}
+  .top{align-items:flex-start}
+  .nav{width:100%}
+  .nav button{flex:1}
+  .nav button .cart-icon{
+    display:inline-block;
+    margin-right:4px;
+    filter:brightness(0) invert(1);
+  }
+  #cart-count{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:20px;
+    height:20px;
+    padding:0 5px;
+    border-radius:50%;
+    background:#ffffff;
+    color:#105d36;
+    font-size:12px;
+    font-weight:800;
+  }
+  .wrap{width:94%}
 }
 
-#cart-count{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-width:20px;
-  height:20px;
-  padding:0 5px;
-  border-radius:50%;
-  background:#ffffff;
-  color:#105d36;
-  font-size:12px;
-  font-weight:800;
-}
-
- .wrap{width:94%}
-}
-  
 @media(max-width:600px){
   .top{
     padding:10px 4%;
@@ -148,20 +135,17 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   }
   .nav::-webkit-scrollbar{display:none}
   .nav button{
-    
-.nav button{
-  flex:0 0 auto;
-  white-space:nowrap;
-  padding:8px 9px;
-  font-size:12px;
-  border-radius:8px;
+    flex:0 0 auto;
+    white-space:nowrap;
+    padding:8px 9px;
+    font-size:12px;
+    border-radius:8px;
+  }
 }
-
-
 </style>
 </head>
-<body>
 
+<body>
 
 <header class="top">
   <div class="brand">
@@ -184,7 +168,6 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
     <button type="button" id="auth-nav">Login</button>
   </nav>
 </header>
-
 
 <section class="hero">
   <div>
@@ -385,6 +368,8 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   <span class="small">Payments are processed securely through our payment provider.</span>
 </footer>
 
+<div id="cart-toast" role="status" aria-live="polite">✓ Added to cart!</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -421,6 +406,7 @@ let currentUser = null;
 let currentProfile = null;
 let products = [];
 let cart = [];
+let cartToastTimer = null;
 
 const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{
   minimumFractionDigits:2,
@@ -441,6 +427,19 @@ function message(id,text,ok=false){
     el.textContent = text;
     el.className = 'message ' + (ok?'ok':'error');
   }
+}
+
+function showCartToast(){
+  const toast = $('cart-toast');
+  if(!toast)return;
+
+  toast.classList.add('show');
+
+  clearTimeout(cartToastTimer);
+
+  cartToastTimer = setTimeout(()=>{
+    toast.classList.remove('show');
+  },2000);
 }
 
 function fillStates(id){
@@ -548,17 +547,6 @@ function renderProducts(){
 $('search').addEventListener('input',renderProducts);
 $('refresh-products').addEventListener('click',loadProducts);
 
-function showCartToast(){
-  const toast = $('cart-toast');
-  toast.classList.add('show');
-
-  clearTimeout(window.cartToastTimer);
-
-  window.cartToastTimer = setTimeout(()=>{
-    toast.classList.remove('show');
-  },2000);
-}
-
 async function addToCart(productId){
   if(!currentUser){
     showPage('auth');
@@ -588,15 +576,7 @@ async function addToCart(productId){
   await loadCart();
   showCartToast();
 }
-  
 
-function renderCart(){
-  if(!cart.length){
-    $('cart-items').innerHTML = '<div class="empty">Your cart is empty.</div>';
-    $('cart-summary').innerHTML = '';
-    $('go-checkout').disabled = true;
-    return;
-  }
 async function loadCart(){
   if(!currentUser){
     cart = [];
@@ -629,6 +609,46 @@ function updateCartCount(){
   $('cart-count').textContent =
     cart.reduce((n,i)=>n+Number(i.quantity),0);
 }
+
+async function changeQuantity(productId,quantity){
+  if(quantity<=0){
+    const {error} = await client
+      .from('cart_items')
+      .delete()
+      .eq('customer_id',currentUser.id)
+      .eq('product_id',productId);
+
+    if(error)alert(error.message);
+
+  }else{
+    const {error} = await client
+      .from('cart_items')
+      .update({quantity})
+      .eq('customer_id',currentUser.id)
+      .eq('product_id',productId);
+
+    if(error)alert(error.message);
+  }
+
+  await loadCart();
+  renderCart();
+  renderCheckoutSummary();
+}
+
+function subtotal(){
+  return cart.reduce((sum,i)=>
+    sum+Number(i.product.price)*Number(i.quantity),0
+  );
+}
+
+function renderCart(){
+  if(!cart.length){
+    $('cart-items').innerHTML = '<div class="empty">Your cart is empty.</div>';
+    $('cart-summary').innerHTML = '';
+    $('go-checkout').disabled = true;
+    return;
+  }
+
   $('go-checkout').disabled = false;
 
   $('cart-items').innerHTML = cart.map(i=>`
@@ -1068,31 +1088,6 @@ client.auth.onAuthStateChange((_event,session)=>{
 
 })();
 </script>
-  <div id="cart-toast">✓ Added to cart!</div>
 
-<style>
-#cart-toast{
-  position:fixed;
-  bottom:25px;
-  left:50%;
-  transform:translateX(-50%) translateY(20px);
-  background:#16834a;
-  color:white;
-  padding:12px 20px;
-  border-radius:25px;
-  font-size:14px;
-  font-weight:700;
-  box-shadow:0 4px 15px #0003;
-  opacity:0;
-  visibility:hidden;
-  transition:.25s ease;
-  z-index:9999;
-}
-#cart-toast.show{
-  opacity:1;
-  visibility:visible;
-  transform:translateX(-50%) translateY(0);
-}
-</style>
 </body>
 </html>
