@@ -579,6 +579,19 @@ window.showPage = function(page){
 $('manage-sellers-btn')?.addEventListener('click',()=>{
   loadSellerApplications();
 });
+  $('forgot-password-btn')?.addEventListener('click',()=>{
+
+  const panel = $('forgot-password-panel');
+
+  panel.classList.toggle('hide');
+
+  const loginEmail = $('login-email').value.trim();
+
+  if(loginEmail){
+    $('forgot-email').value = loginEmail;
+  }
+
+});
 document.querySelectorAll('[data-page]').forEach(b=>{
   b.addEventListener('click',()=>showPage(b.dataset.page));
 });
