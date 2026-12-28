@@ -616,6 +616,40 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
   message.className = 'message ok';
 
 });
+  $('new-password-form')?.addEventListener('submit',async(e)=>{
+
+  e.preventDefault();
+
+  const password = $('new-password').value;
+  const confirmPassword = $('confirm-new-password').value;
+  const message = $('new-password-message');
+
+  if(password !== confirmPassword){
+    message.textContent = 'Passwords do not match.';
+    message.className = 'message error';
+    return;
+  }
+
+  message.textContent = 'Updating password...';
+  message.className = 'message';
+
+  const {error} = await client.auth.updateUser({
+    password: password
+  });
+
+  if(error){
+    message.textContent = error.message;
+    message.className = 'message error';
+    return;
+  }
+
+  message.textContent = 'Your password has been updated successfully.';
+  message.className = 'message ok';
+
+  $('new-password').value = '';
+  $('confirm-new-password').value = '';
+
+});
 document.querySelectorAll('[data-page]').forEach(b=>{
   b.addEventListener('click',()=>showPage(b.dataset.page));
 });
