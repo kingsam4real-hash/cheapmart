@@ -243,7 +243,6 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   </div>
 </section>
 
-<
 <section id="page-auth" class="hide">
   <h2>Welcome to CheapMart</h2>
 
@@ -431,7 +430,6 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
 
   <div class="grid">
     <div class="panel">
-      <div class="panel">
   <h3>Orders</h3>
   <p class="muted">View and manage customer orders.</p>
   <button class="btn" type="button" id="manage-orders-btn">
@@ -450,17 +448,24 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
     <div class="panel">
       <h3>Products</h3>
       <p class="muted">Monitor products listed on CheapMart.</p>
-      <button class="btn" type="button">Manage Products</button>
+      <button class="btn" type="button" id="manage-products-btn">Manage Products</button>
     </div>
 
     <div class="panel">
       <h3>Marketplace Settings</h3>
       <p class="muted">Manage commission and marketplace settings.</p>
-      <button class="btn" type="button">Settings</button>
+      <button class="btn" type="button" id="settings-btn">Settings</button>
     </div>
   </div>
 
   <div id="admin-message" class="message"></div>
+  <div id="admin-products-list" class="panel hide" style="margin-top:20px;"></div>
+  <div id="admin-settings-panel" class="panel hide" style="margin-top:20px;">
+    <h3>Marketplace Settings</h3>
+    <p>CheapMart commission: <strong>5%</strong></p>
+    <p>Seller share: <strong>95%</strong></p>
+    <p class="muted">CheapMart pays payment gateway fees from its commission. These rates are read-only here.</p>
+  </div>
   <div id="admin-sellers-list" class="panel" style="margin-top:20px;">
   <h3>Seller Applications</h3>
   <p class="muted">Tap Manage Sellers to load applications.</p>
@@ -623,7 +628,7 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
   message.className = 'message';
 
   const {error} = await client.auth.resetPasswordForEmail(email,{
-    redirectTo: window.location.origin
+    redirectTo: window.location.origin + window.location.pathname
   });
 
   if(error){
@@ -1197,6 +1202,44 @@ async function loadAdminDashboard(){
 
 
 
+async function loadAdminProducts(){
+
+  const box = $('admin-products-list');
+  box.classList.remove('hide');
+
+  if(!currentUser || currentProfile?.role !== 'admin'){
+    box.innerHTML = '<p>Access denied.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p>Loading products...</p>';
+
+  const {data,error} = await client
+    .from('products')
+    .select('id,name,price,stock,is_active,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.innerHTML = '<p class="message error">' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+
+  box.innerHTML = '<h3>Products (' + (data||[]).length + ')</h3>' +
+    (data||[]).map(p=>`
+      <div class="cart-row">
+        <div>
+          <strong>${escapeHtml(p.name)}</strong>
+          <div class="muted">${money(p.price)} · ${Number(p.stock||0)} in stock · ${p.is_active?'Active':'Inactive'}</div>
+        </div>
+      </div>
+    `).join('');
+}
+
+$('manage-products-btn').addEventListener('click',loadAdminProducts);
+$('settings-btn').addEventListener('click',()=>{
+  $('admin-settings-panel').classList.toggle('hide');
+});
+
 async function loadAdminOrders(){
 
   const box = $('admin-orders-list');
@@ -1359,6 +1402,7 @@ async function loadAdminOrders(){
 
         <button
           type="button"
+          class="btn"
           onclick="updateAdminOrder('${escapeHtml(order.id)}')"
           style="margin-top:12px;">
           Update Order
@@ -1450,103 +1494,32 @@ window.updateAdminOrder = async function(orderId){
 }; 
 
 
-async function loadAccount(){
-
-  if(!currentUser){
-    $('account-status').innerHTML =
-      'Please <button class="btn" type="button" onclick="showPage(\'auth\')">log in</button> to view your account.';
-
-    $('my-orders').textContent = 'Sign in to view your orders.';
-    return;
-  }
-
-  await loadProfile();
-
-  $('account-status').innerHTML = `
-    <p><strong>${escapeHtml(currentProfile?.full_name||currentUser.email)}</strong></p>
-    <p class="muted">${escapeHtml(currentUser.email)}</p>
-    <p>Account type: <span class="pill">${escapeHtml(currentProfile?.role||'customer')}</span></p>
-    <button class="btn secondary" id="logout-button" type="button">Log out</button>
-  `;
-
-  $('logout-button').addEventListener('click',async()=>{
-    const {error} = await client.auth.signOut();
-    if(error)alert(error.message);
-  });
-
-  const {data,error} = await client
-    .from('orders')
-    .select('id,total_amount,delivery_total,status,delivery_status,delivery_state,created_at')
-    .eq('customer_id',currentUser.id)
-    .order('created_at',{ascending:false})
-    .limit(30);
-
-  if(error){
-    $('my-orders').innerHTML =
-      '<p class="error">Unable to load orders: ' +
-      escapeHtml(error.message) + '</p>';
-    return;
-  }
-
-  if(!data || !data.length){
-    $('my-orders').innerHTML = '<p>No orders yet.</p>';
-    return;
-  }
-
-  $('my-orders').innerHTML = `
-    <h3>My Orders (${data.length})</h3>
-
-    ${data.map(o=>`
-
-      <div class="panel" style="margin:15px 0;padding:15px;">
-
-        <h4>Order #${escapeHtml(o.id.slice(0,8))}</h4>
-
-        <p class="muted">
-          ${escapeHtml(o.created_at ?
-            new Date(o.created_at).toLocaleString() : 'Date unavailable')}
-        </p>
-
-        <p>
-          <strong>Order Total:</strong>
-          ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
-        </p>
-
-        <hr>
-
-        <h4>Order Status</h4>
-
-        <p>
-          <span class="pill">
-            ${escapeHtml((o.status||'pending_payment').replace(/_/g,' ').toUpperCase())}
-          </span>
-        </p>
-
-        <hr>
-
-        <h4>Delivery Tracking</h4>
-
-        <p>
-          <strong>Delivery Location:</strong>
-          ${escapeHtml(o.delivery_state||'Not available')}
-        </p>
-
-        <p>
-          <strong>Delivery Progress:</strong>
-          <span class="pill">
-            ${escapeHtml((o.delivery_status||'pending').toUpperCase())}
-          </span>
-        </p>
-
-      </div>
-
-    `).join('')}
-  `;
-}
-
 $('seller-application-form').addEventListener('submit',async e=>{
   e.preventDefault();
 
+  if(!currentUser){
+    showPage('auth');
+    message('login-message','Please log in before applying to sell.');
+    return;
+  }
+
+  message('application-message','Submitting application...',true);
+
+  const {error} = await client.from('seller_applications').insert({
+    user_id:currentUser.id,
+    business_name:$('business-name').value.trim(),
+    phone:$('business-phone').value.trim(),
+    business_address:$('business-address').value.trim()
+  });
+
+  if(error){
+    message('application-message',error.message);
+    return;
+  }
+
+  $('seller-application-form').reset();
+  message('application-message','Application submitted. We will review it.',true);
+});
 
 async function loadAccount(){
 
@@ -1838,6 +1811,53 @@ if(data.is_active !== activate){
   await loadProducts();
   await loadSellerProducts();
 };
+
+async function loadSellerProducts(){
+  const box = $('seller-products');
+
+  const {data,error} = await client
+    .from('products')
+    .select('id,name,price,stock,is_active')
+    .eq('seller_id',currentUser.id)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.innerHTML = '<p class="error">' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+
+  if(!data || !data.length){
+    box.innerHTML = '<p class="muted">Your products will appear here.</p>';
+    return;
+  }
+
+  box.innerHTML = data.map(p=>`
+    <div class="cart-row">
+      <div>
+        <strong>${escapeHtml(p.name)}</strong>
+        <div class="muted">${money(p.price)} · ${Number(p.stock||0)} in stock · ${p.is_active?'Active':'Inactive'}</div>
+      </div>
+      <div>
+        <button class="btn secondary" type="button"
+          onclick="editSellerProduct('${escapeHtml(p.id)}')">Edit</button>
+        <button class="btn ${p.is_active?'danger':''}" type="button"
+          onclick="toggleSellerProduct('${escapeHtml(p.id)}',${!p.is_active})">
+          ${p.is_active?'Deactivate':'Reactivate'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadSeller(){
+  if(!currentUser){
+    $('seller-access').innerHTML =
+      'Please <button class="btn" type="button" onclick="showPage(\'auth\')">log in</button> to sell on CheapMart.';
+    $('seller-tools').classList.add('hide');
+    $('seller-application-panel').classList.add('hide');
+    return;
+  }
+
   await loadProfile();
 
   const isSeller = currentProfile?.role==='seller';
