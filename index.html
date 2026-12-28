@@ -705,7 +705,7 @@ async function loadProducts(){
       setTimeout(()=>reject(new Error('Supabase request timed out.')),12000);
     });
 
-    const {data,error} = await Promise.race([request,timeout]);
+    const {data,error} = await request;
 
     if(error)throw error;
 
