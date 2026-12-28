@@ -1204,7 +1204,7 @@ async function loadAdminDashboard(){
 
   box.innerHTML = '<p>Loading customer orders...</p>';
 
-  const {data,error} = await client
+ 
     const {data,error} = await client.rpc('admin_get_all_orders');
 
   if(error){
