@@ -1194,6 +1194,7 @@ async function loadAdminDashboard(){
   await loadSellerApplications();
 };
   
+
 async function loadAdminOrders(){
 
   const box = $('admin-orders-list');
@@ -1205,7 +1206,7 @@ async function loadAdminOrders(){
 
   box.innerHTML = '<p>Loading customer orders...</p>';
 
-  const {data,error} = await client.rpc('admin_get_all_orders');
+  const {data,error} = await client.rpc('admin_get_order_details');
 
   if(error){
     box.innerHTML =
@@ -1215,7 +1216,9 @@ async function loadAdminOrders(){
     return;
   }
 
-  if(!data || data.length === 0){
+  const orders = Array.isArray(data) ? data : [];
+
+  if(orders.length === 0){
     box.innerHTML =
       '<h3>Customer Orders</h3><p>No orders found.</p>';
     return;
@@ -1238,16 +1241,16 @@ async function loadAdminOrders(){
   ];
 
   box.innerHTML =
-    '<h3>Customer Orders (' + data.length + ')</h3>' +
+    '<h3>Customer Orders (' + orders.length + ')</h3>' +
 
-    data.map(order=>`
+    orders.map(order=>`
 
       <div class="panel" style="margin-top:15px;">
 
         <h4>Order #${escapeHtml(order.id)}</h4>
 
-        <p><strong>Customer ID:</strong>
-        ${escapeHtml(order.customer_id||'')}</p>
+        <p><strong>Customer Name:</strong>
+        ${escapeHtml(order.customer_name||'Unknown Customer')}</p>
 
         <p><strong>Total:</strong>
         ₦${Number(order.total_amount||0).toLocaleString()}</p>
@@ -1255,7 +1258,7 @@ async function loadAdminOrders(){
         <p><strong>Delivery Fee:</strong>
         ₦${Number(order.delivery_total||0).toLocaleString()}</p>
 
-        <p><strong>Payment / Order Status:</strong>
+        <p><strong>Order Status:</strong>
         ${escapeHtml(order.status||'Unknown')}</p>
 
         <p><strong>Delivery Status:</strong>
@@ -1273,6 +1276,34 @@ async function loadAdminOrders(){
 
         <p><strong>Payment Reference:</strong>
         ${escapeHtml(order.payment_reference||'Not provided')}</p>
+
+        <hr>
+
+        <h4>Products Purchased</h4>
+
+        ${(order.items||[]).length
+          ? order.items.map(item=>`
+
+              <div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px;border-bottom:1px solid #ddd;">
+
+                ${item.image_url ? `
+                  <img
+                    src="${escapeHtml(item.image_url)}"
+                    alt="${escapeHtml(item.product_name||'Product')}"
+                    style="width:60px;height:60px;object-fit:cover;border-radius:8px;">
+                ` : ''}
+
+                <div>
+                  <strong>${escapeHtml(item.product_name||'Product unavailable')}</strong>
+                  <p>Quantity: ${Number(item.quantity||0)}</p>
+                  <p>Unit Price: ${money(Number(item.unit_price||0))}</p>
+                </div>
+
+              </div>
+
+            `).join('')
+          : '<p>No product details found for this order.</p>'
+        }
 
         <hr>
 
@@ -1310,6 +1341,7 @@ async function loadAdminOrders(){
     `).join('');
 
 }
+
 
 window.updateAdminOrder = async function(orderId){
   alert('Update button is working!');
