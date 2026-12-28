@@ -963,6 +963,47 @@ async function loadAdminDashboard(){
     'Welcome, Administrator. Your dashboard is ready.';
   $('admin-message').className = 'message ok';
 }
+  async function loadSellerApplications(){
+
+  const box = $('admin-sellers-list');
+
+  if(!currentUser || currentProfile?.role !== 'admin'){
+    box.innerHTML = '<p>Access denied.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p>Loading seller applications...</p>';
+
+  const {data,error} = await client
+    .from('seller_applications')
+    .select('id,user_id,business_name,phone,business_address,status,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.innerHTML =
+      '<p class="message error">' +
+      escapeHtml(error.message) +
+      '</p>';
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.innerHTML = '<h3>Seller Applications</h3><p>No applications found.</p>';
+    return;
+  }
+
+  box.innerHTML =
+    '<h3>Seller Applications</h3>' +
+    data.map(app=>`
+      <div class="panel" style="margin-top:12px;">
+        <h4>${escapeHtml(app.business_name||'Unnamed business')}</h4>
+        <p>Phone: ${escapeHtml(app.phone||'Not provided')}</p>
+        <p>Address: ${escapeHtml(app.business_address||'Not provided')}</p>
+        <p>Status: <strong>${escapeHtml(app.status||'Unknown')}</strong></p>
+        <p class="muted">Application ID: ${escapeHtml(app.id)}</p>
+      </div>
+    `).join('');
+}
 async function loadAccount(){
   if(!currentUser){
     $('account-status').innerHTML =
