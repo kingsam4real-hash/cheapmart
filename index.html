@@ -1287,6 +1287,122 @@ ${escapeHtml(order.delivery_status||'Pending')}</p>
         ${(order.items||[]).length
           ? order.items.map(item=>`
 
+
+async function loadAdminOrders(){
+
+  const box = $('admin-orders-list');
+
+  if(!currentUser || currentProfile?.role !== 'admin'){
+    box.innerHTML = '<p>Access denied.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p>Loading customer orders...</p>';
+
+  const {data,error} = await client.rpc('admin_get_order_details');
+
+  if(error){
+    box.innerHTML =
+      '<p class="message error">' +
+      escapeHtml(error.message) +
+      '</p>';
+    return;
+  }
+
+  const orders = Array.isArray(data) ? data : [];
+
+  if(orders.length === 0){
+    box.innerHTML =
+      '<h3>Customer Orders</h3><p>No orders found.</p>';
+    return;
+  }
+
+  const orderStatuses = [
+    'pending_payment',
+    'paid',
+    'processing',
+    'shipped',
+    'delivered',
+    'cancelled'
+  ];
+
+  const deliveryStatuses = [
+    'pending',
+    'processing',
+    'shipped',
+    'delivered'
+  ];
+
+  box.innerHTML =
+    '<h3>Customer Orders (' + orders.length + ')</h3>' +
+
+    '<input ' +
+      'id="admin-order-search" ' +
+      'type="search" ' +
+      'placeholder="Search customer, phone, order ID or payment reference..." ' +
+      'style="width:100%;padding:12px;margin:12px 0;border:1px solid #ccc;border-radius:8px;">' +
+
+    '<p id="admin-order-count">' +
+      'Showing ' + orders.length + ' orders' +
+    '</p>' +
+
+    '<p id="admin-order-empty" style="display:none;">' +
+      'No matching orders found.' +
+    '</p>' +
+
+    orders.map(order=>`
+
+      <div
+        class="panel"
+        data-admin-order-card
+        data-search="${escapeHtml([
+          order.customer_name,
+          order.phone,
+          order.id,
+          order.payment_reference
+        ].filter(Boolean).join(' ').toLowerCase())}"
+        style="margin-top:15px;">
+
+        <h4>Order #${escapeHtml(order.id)}</h4>
+
+        <p><strong>Customer Name:</strong>
+        ${escapeHtml(order.customer_name||'Unknown Customer')}</p>
+
+        <p><strong>Total:</strong>
+        ₦${Number(order.total_amount||0).toLocaleString()}</p>
+
+        <p><strong>Delivery Fee:</strong>
+        ₦${Number(order.delivery_total||0).toLocaleString()}</p>
+
+        <p><strong>Order Status:</strong>
+        ${escapeHtml(order.status||'Unknown')}</p>
+
+        <p><strong>Delivery State:</strong>
+        ${escapeHtml(order.delivery_state||'Not set')}</p>
+
+        <p><strong>Delivery Progress:</strong>
+        ${escapeHtml(order.delivery_status||'Pending')}</p>
+
+        <p><strong>Phone:</strong>
+        ${escapeHtml(order.phone||'Not provided')}</p>
+
+        <p><strong>Address:</strong>
+        ${escapeHtml(order.delivery_address||'Not provided')}</p>
+
+        <p><strong>Date:</strong>
+        ${escapeHtml(order.created_at ?
+          new Date(order.created_at).toLocaleString() : 'Unknown')}</p>
+
+        <p><strong>Payment Reference:</strong>
+        ${escapeHtml(order.payment_reference||'Not provided')}</p>
+
+        <hr>
+
+        <h4>Products Purchased</h4>
+
+        ${(order.items||[]).length
+          ? order.items.map(item=>`
+
               <div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px;border-bottom:1px solid #ddd;">
 
                 ${item.image_url ? `
@@ -1343,7 +1459,43 @@ ${escapeHtml(order.delivery_status||'Pending')}</p>
 
     `).join('');
 
+  // ADMIN ORDER SEARCH
+
+  const searchInput = box.querySelector('#admin-order-search');
+
+  searchInput.addEventListener('input',function(){
+
+    const term = this.value.toLowerCase().trim();
+
+    const cards = box.querySelectorAll('[data-admin-order-card]');
+
+    let visible = 0;
+
+    cards.forEach(card=>{
+
+      const searchText =
+        (card.getAttribute('data-search')||'').toLowerCase();
+
+      const matches = searchText.includes(term);
+
+      card.style.display = matches ? '' : 'none';
+
+      if(matches){
+        visible++;
+      }
+
+    });
+
+    $('admin-order-count').textContent =
+      'Showing ' + visible + ' of ' + orders.length + ' orders';
+
+    $('admin-order-empty').style.display =
+      visible === 0 ? 'block' : 'none';
+
+  });
+
 }
+
 
 
 window.updateAdminOrder = async function(orderId){
