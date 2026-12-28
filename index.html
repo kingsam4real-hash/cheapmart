@@ -1253,9 +1253,14 @@ client.auth.onAuthStateChange((_event,session)=>{
     if(error)throw error;
 
     currentUser = session?.user||null;
-    updateAuthNav();
 
-    if(currentUser)await loadProfile();
+    if(currentUser){
+      await loadProfile();
+    }else{
+      currentProfile = null;
+    }
+
+    updateAuthNav();
 
     await loadCart();
     await loadProducts();
