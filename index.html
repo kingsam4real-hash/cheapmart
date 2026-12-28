@@ -1312,6 +1312,7 @@ async function loadAdminOrders(){
 }
 
 async function updateAdminOrder(orderId){
+  alert('Update button is working!');
 
   if(!currentUser || currentProfile?.role !== 'admin'){
     alert('Access denied.');
