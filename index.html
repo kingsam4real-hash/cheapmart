@@ -243,8 +243,10 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   </div>
 </section>
 
+<
 <section id="page-auth" class="hide">
   <h2>Welcome to CheapMart</h2>
+
   <div class="two">
     <div class="panel">
       <h3>Login</h3>
@@ -253,14 +255,25 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
           <label>Email</label>
           <input id="login-email" type="email" required>
         </div>
+
         <div class="field">
           <label>Password</label>
           <input id="login-password" type="password" required>
         </div>
+
         <button class="btn" type="submit">Login</button>
+
+        <p>
+          <button type="button" id="forgot-password-btn"
+            class="btn" style="background:#64748b;">
+            Forgot Password?
+          </button>
+        </p>
+
         <div id="login-message" class="message"></div>
       </form>
     </div>
+
     <div class="panel">
       <h3>Create an account</h3>
       <form id="signup-form">
@@ -268,24 +281,63 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
           <label>Full name</label>
           <input id="signup-name" required>
         </div>
+
         <div class="field">
           <label>Phone</label>
           <input id="signup-phone" type="tel" required>
         </div>
+
         <div class="field">
           <label>Email</label>
           <input id="signup-email" type="email" required>
         </div>
+
         <div class="field">
           <label>Password</label>
           <input id="signup-password" type="password" minlength="6" required>
         </div>
+
         <button class="btn" type="submit">Create account</button>
         <div id="signup-message" class="message"></div>
       </form>
     </div>
   </div>
+
+  <div id="forgot-password-panel" class="panel hide">
+    <h3>Reset Your Password</h3>
+    <p>Enter your registered email address. We'll send you a password recovery link.</p>
+
+    <form id="forgot-password-form">
+      <div class="field">
+        <label>Email Address</label>
+        <input id="forgot-email" type="email" required>
+      </div>
+
+      <button class="btn" type="submit">Send Reset Link</button>
+      <div id="forgot-message" class="message"></div>
+    </form>
+  </div>
+
+  <div id="new-password-panel" class="panel hide">
+    <h3>Create a New Password</h3>
+
+    <form id="new-password-form">
+      <div class="field">
+        <label>New Password</label>
+        <input id="new-password" type="password" minlength="6" required>
+      </div>
+
+      <div class="field">
+        <label>Confirm New Password</label>
+        <input id="confirm-new-password" type="password" minlength="6" required>
+      </div>
+
+      <button class="btn" type="submit">Save New Password</button>
+      <div id="new-password-message" class="message"></div>
+    </form>
+  </div>
 </section>
+
 
 <section id="page-seller" class="hide">
   <h2>Sell on CheapMart</h2>
