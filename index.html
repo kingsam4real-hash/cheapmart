@@ -592,6 +592,30 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
   }
 
 });
+  $('forgot-password-form')?.addEventListener('submit',async(e)=>{
+
+  e.preventDefault();
+
+  const email = $('forgot-email').value.trim();
+  const message = $('forgot-message');
+
+  message.textContent = 'Sending reset link...';
+  message.className = 'message';
+
+  const {error} = await client.auth.resetPasswordForEmail(email,{
+    redirectTo: window.location.origin
+  });
+
+  if(error){
+    message.textContent = error.message;
+    message.className = 'message error';
+    return;
+  }
+
+  message.textContent = 'Password reset link sent. Check your email.';
+  message.className = 'message ok';
+
+});
 document.querySelectorAll('[data-page]').forEach(b=>{
   b.addEventListener('click',()=>showPage(b.dataset.page));
 });
