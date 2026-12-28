@@ -499,7 +499,14 @@ fillStates('checkout-state');
 fillStates('seller-delivery-state');
 
 window.showPage = function(page){
+
+  if(page==='admin' && currentProfile?.role!=='admin'){
+    alert('Access denied. Administrators only.');
+    page = 'shop';
+  }
+
   document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));
+
   const target = $('page-'+page);
   if(target)target.classList.remove('hide');
 
@@ -507,6 +514,7 @@ window.showPage = function(page){
   if(page==='account')loadAccount();
   if(page==='seller')loadSeller();
   if(page==='checkout')renderCheckoutSummary();
+  if(page==='admin')loadAdminDashboard();
 
   window.scrollTo({top:0,behavior:'smooth'});
 };
