@@ -1621,6 +1621,7 @@ client.auth.onAuthStateChange((event,session)=>{
 });
 (async()=>{
   try{
+    $('products').innerHTML = '<div class="empty">CheapMart startup is running...</div>';
     const {data:{session},error} = await client.auth.getSession();
 
     if(error)throw error;
