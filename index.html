@@ -1021,6 +1021,35 @@ async function loadAdminDashboard(){
       </div>
     `).join('');
 }
+  window.reviewSellerApplication = async function(id,decision){
+
+  if(!currentUser || currentProfile?.role !== 'admin'){
+    alert('Access denied.');
+    return;
+  }
+
+  const message = decision === 'approved'
+    ? 'Approve this seller application?'
+    : 'Reject this seller application?';
+
+  if(!confirm(message))return;
+
+  const {data,error} = await client.rpc(
+    'admin_review_seller_application',
+    {
+      application_id:id,
+      decision:decision
+    }
+  );
+
+  if(error){
+    alert('Unable to update application: ' + error.message);
+    return;
+  }
+
+  alert(data);
+  await loadSellerApplications();
+};
 async function loadAccount(){
   if(!currentUser){
     $('account-status').innerHTML =
