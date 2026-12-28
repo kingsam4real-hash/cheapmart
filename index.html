@@ -1323,7 +1323,7 @@ async function loadAdminOrders(){
         <select id="delivery-status-${escapeHtml(order.id)}">
           ${deliveryStatuses.map(status=>`
             <option value="${status}"
-              ${order.delivery_state===status?'selected':''}>
+              ${order.delivery_status===status?'selected':''}>
               ${status.toUpperCase()}
             </option>
           `).join('')}
