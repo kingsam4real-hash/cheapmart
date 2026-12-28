@@ -1541,6 +1541,14 @@ client.auth.onAuthStateChange((event,session)=>{
       $('new-password-panel').classList.remove('hide');
     }
 
+    if(event === 'SIGNED_OUT'){
+      showPage('auth');
+
+      $('page-auth').querySelector('.two').classList.remove('hide');
+      $('forgot-password-panel').classList.add('hide');
+      $('new-password-panel').classList.add('hide');
+    }
+
   },0);
 });
 (async()=>{
