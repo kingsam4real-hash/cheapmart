@@ -938,7 +938,25 @@ async function loadProfile(){
     currentProfile = data;
   }
 }
+async function loadAdminDashboard(){
 
+  if(!currentUser){
+    showPage('auth');
+    return;
+  }
+
+  await loadProfile();
+
+  if(currentProfile?.role !== 'admin'){
+    alert('Access denied. Administrators only.');
+    showPage('shop');
+    return;
+  }
+
+  $('admin-message').textContent =
+    'Welcome, Administrator. Your dashboard is ready.';
+  $('admin-message').className = 'message ok';
+}
 async function loadAccount(){
   if(!currentUser){
     $('account-status').innerHTML =
