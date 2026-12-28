@@ -1193,6 +1193,66 @@ async function loadAdminDashboard(){
   alert(data);
   await loadSellerApplications();
 };
+  async function loadAdminOrders(){
+
+  const box = $('admin-orders-list');
+
+  if(!currentUser || currentProfile?.role !== 'admin'){
+    box.innerHTML = '<p>Access denied.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p>Loading customer orders...</p>';
+
+  const {data,error} = await client
+    .from('orders')
+    .select('id,customer_id,total_amount,status,delivery_address,phone,created_at,payment_reference,delivery_total,delivery_state')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.innerHTML =
+      '<p class="message error">' +
+      escapeHtml(error.message) +
+      '</p>';
+    return;
+  }
+
+  if(!data || data.length === 0){
+    box.innerHTML =
+      '<h3>Customer Orders</h3><p>No orders found.</p>';
+    return;
+  }
+
+  box.innerHTML =
+    '<h3>Customer Orders</h3>' +
+
+    data.map(order=>`
+      <div class="panel" style="margin-top:12px;">
+
+        <h4>Order #${escapeHtml(order.id)}</h4>
+
+        <p>Customer ID: ${escapeHtml(order.customer_id||'')}</p>
+
+        <p>Total: ₦${Number(order.total_amount||0).toLocaleString()}</p>
+
+        <p>Delivery Fee: ₦${Number(order.delivery_total||0).toLocaleString()}</p>
+
+        <p>Order Status: <strong>${escapeHtml(order.status||'Unknown')}</strong></p>
+
+        <p>Delivery Status: ${escapeHtml(order.delivery_state||'Not set')}</p>
+
+        <p>Phone: ${escapeHtml(order.phone||'Not provided')}</p>
+
+        <p>Address: ${escapeHtml(order.delivery_address||'Not provided')}</p>
+
+        <p>Date: ${escapeHtml(order.created_at ? new Date(order.created_at).toLocaleString() : 'Unknown')}</p>
+
+        <p>Payment Reference: ${escapeHtml(order.payment_reference||'Not provided')}</p>
+
+      </div>
+    `).join('');
+
+}
 async function loadAccount(){
   if(!currentUser){
     $('account-status').innerHTML =
