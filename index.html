@@ -1261,8 +1261,11 @@ async function loadAdminOrders(){
         <p><strong>Order Status:</strong>
         ${escapeHtml(order.status||'Unknown')}</p>
 
-        <p><strong>Delivery Status:</strong>
-        ${escapeHtml(order.delivery_state||'Not set')}</p>
+        <p><strong>Delivery State:</strong>
+${escapeHtml(order.delivery_state||'Not set')}</p>
+
+<p><strong>Delivery Progress:</strong>
+${escapeHtml(order.delivery_status||'Pending')}</p>
 
         <p><strong>Phone:</strong>
         ${escapeHtml(order.phone||'Not provided')}</p>
