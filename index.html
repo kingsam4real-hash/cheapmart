@@ -484,6 +484,15 @@ $('auth-nav').addEventListener('click',()=>{
 
 function updateAuthNav(){
   $('auth-nav').textContent = currentUser?'Account':'Login';
+
+  const adminButton = $('admin-nav');
+
+  if(adminButton){
+    adminButton.classList.toggle(
+      'hide',
+      !currentUser || currentProfile?.role !== 'admin'
+    );
+  }
 }
 
 async function loadProducts(){
