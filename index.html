@@ -996,13 +996,28 @@ async function loadAdminDashboard(){
 
   box.innerHTML =
     '<h3>Seller Applications</h3>' +
+
     data.map(app=>`
       <div class="panel" style="margin-top:12px;">
         <h4>${escapeHtml(app.business_name||'Unnamed business')}</h4>
         <p>Phone: ${escapeHtml(app.phone||'Not provided')}</p>
         <p>Address: ${escapeHtml(app.business_address||'Not provided')}</p>
         <p>Status: <strong>${escapeHtml(app.status||'Unknown')}</strong></p>
-        <p class="muted">Application ID: ${escapeHtml(app.id)}</p>
+
+        ${
+          app.status === 'pending' ? `
+            <button class="btn" type="button"
+              onclick="reviewSellerApplication('${app.id}','approved')">
+              Approve
+            </button>
+
+            <button class="btn" type="button"
+              style="background:#dc2626;"
+              onclick="reviewSellerApplication('${app.id}','rejected')">
+              Reject
+            </button>
+          ` : ''
+        }
       </div>
     `).join('');
 }
