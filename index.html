@@ -1547,93 +1547,224 @@ async function loadAccount(){
 $('seller-application-form').addEventListener('submit',async e=>{
   e.preventDefault();
 
+
+async function loadAccount(){
+
   if(!currentUser){
-    showPage('auth');
+    $('account-status').innerHTML =
+      'Please <button class="btn" type="button" onclick="showPage(\'auth\')">log in</button> to view your account.';
+
+    $('my-orders').textContent = 'Sign in to view your orders.';
     return;
   }
 
-  message('application-message','Submitting application...',true);
+  await loadProfile();
 
-  const {error} = await client.from('seller_applications').insert({
-    user_id:currentUser.id,
-    business_name:$('business-name').value.trim(),
-    phone:$('business-phone').value.trim(),
-    business_address:$('business-address').value.trim(),
-    status:'pending'
+  $('account-status').innerHTML = `
+    <p><strong>${escapeHtml(currentProfile?.full_name||currentUser.email)}</strong></p>
+    <p class="muted">${escapeHtml(currentUser.email)}</p>
+    <p>Account type: <span class="pill">${escapeHtml(currentProfile?.role||'customer')}</span></p>
+    <button class="btn secondary" id="logout-button" type="button">Log out</button>
+  `;
+
+  $('logout-button').addEventListener('click',async()=>{
+    const {error} = await client.auth.signOut();
+    if(error)alert(error.message);
   });
 
-  if(error){
-    message('application-message',error.message);
-    return;
-  }
-
-  message(
-    'application-message',
-    'Application submitted. Your seller access must be approved before you can upload products.',
-    true
-  );
-
-  $('seller-application-form').reset();
-});
-
-async function loadSellerProducts(){
-  const box = $('seller-products');
-
-  if(!currentUser){
-    box.innerHTML = '<p class="muted">Please log in to view your products.</p>';
-    return;
-  }
-
-  box.innerHTML = '<p class="muted">Loading your products...</p>';
-
   const {data,error} = await client
-    .from('products')
-    .select('id,name,price,stock,image_url,created_at,is_active')
-    .eq('seller_id',currentUser.id)
-    .order('created_at',{ascending:false});
+    .from('orders')
+    .select('id,total_amount,delivery_total,status,delivery_status,delivery_state,delivery_address,phone,created_at')
+    .eq('customer_id',currentUser.id)
+    .order('created_at',{ascending:false})
+    .limit(30);
 
   if(error){
-    box.innerHTML = '<p class="error">Unable to load products: ' +
+    $('my-orders').innerHTML =
+      '<p class="error">Unable to load orders: ' +
       escapeHtml(error.message) + '</p>';
     return;
   }
 
   if(!data || !data.length){
-    box.innerHTML = '<p class="muted">You have not uploaded any products yet.</p>';
+    $('my-orders').innerHTML = '<p>No orders yet.</p>';
     return;
   }
 
-  box.innerHTML = data.map(p=>`
-    <div class="cart-row">
-      <div style="display:flex;gap:10px;align-items:center">
-        <img src="${escapeHtml(p.image_url||'')}"
-          alt="${escapeHtml(p.name)}"
-          style="width:65px;height:65px;object-fit:cover;border-radius:8px">
-        <div>
-          <strong>${escapeHtml(p.name)}</strong>
-          <div class="price">${money(p.price)}</div>
-          <div class="muted">Stock: ${Number(p.stock)}</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-            <button type="button" onclick="editSellerProduct('${p.id}')">Edit</button>
-            <button type="button" onclick="toggleSellerProduct('${p.id}',${!p.is_active})">
-              ${p.is_active ? 'Deactivate' : 'Reactivate'}
-            </button>
+  const orderIds = data.map(o=>o.id);
+
+  const {data:items,error:itemsError} = await client
+    .from('order_items')
+    .select('order_id,quantity,unit_price,products(name,image_url)')
+    .in('order_id',orderIds);
+
+  if(itemsError){
+    console.error('Order items loading error:',itemsError);
+  }
+
+  const deliverySteps = [
+    'pending',
+    'processing',
+    'shipped',
+    'delivered'
+  ];
+
+  $('my-orders').innerHTML = `
+    <h3>My Orders (${data.length})</h3>
+
+    ${data.map(o=>{
+
+      const orderItems = (items||[]).filter(
+        item=>item.order_id===o.id
+      );
+
+      const deliveryStatus =
+        (o.delivery_status||'pending').toLowerCase();
+
+      const currentStep =
+        deliverySteps.indexOf(deliveryStatus);
+
+      return `
+
+        <div class="panel" style="margin:15px 0;padding:15px;">
+
+          <h3>Order #${escapeHtml(o.id.slice(0,8))}</h3>
+
+          <p class="muted">
+            ${escapeHtml(o.created_at ?
+              new Date(o.created_at).toLocaleString() : 'Date unavailable')}
+          </p>
+
+          <hr>
+
+          <h4>Products Purchased</h4>
+
+          ${orderItems.length
+            ? orderItems.map(item=>`
+
+              <div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px 0;border-bottom:1px solid #ddd;">
+
+                ${item.products?.image_url ? `
+                  <img
+                    src="${escapeHtml(item.products.image_url)}"
+                    alt="${escapeHtml(item.products.name||'Product')}"
+                    style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
+                ` : ''}
+
+                <div style="flex:1;">
+                  <strong>${escapeHtml(item.products?.name||'Product unavailable')}</strong>
+                  <p>Quantity: ${Number(item.quantity||0)}</p>
+                  <p>Unit Price: ${money(Number(item.unit_price||0))}</p>
+                  <p>Subtotal: ${money(Number(item.quantity||0)*Number(item.unit_price||0))}</p>
+                </div>
+
+              </div>
+
+            `).join('')
+            : '<p>Product details unavailable.</p>'
+          }
+
+          <hr>
+
+          <h4>Order Payment</h4>
+
+          <p>
+            <strong>Products Total:</strong>
+            ${money(Number(o.total_amount||0))}
+          </p>
+
+          <p>
+            <strong>Delivery Fee:</strong>
+            ${money(Number(o.delivery_total||0))}
+          </p>
+
+          <p>
+            <strong>Grand Total:</strong>
+            ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
+          </p>
+
+          <p>
+            <strong>Order Status:</strong>
+            <span class="pill">
+              ${escapeHtml((o.status||'pending_payment').replace(/_/g,' ').toUpperCase())}
+            </span>
+          </p>
+
+          <hr>
+
+          <h4>Delivery Information</h4>
+
+          <p>
+            <strong>Delivery State:</strong>
+            ${escapeHtml(o.delivery_state||'Not available')}
+          </p>
+
+          <p>
+            <strong>Delivery Address:</strong>
+            ${escapeHtml(o.delivery_address||'Not available')}
+          </p>
+
+          <p>
+            <strong>Phone Number:</strong>
+            ${escapeHtml(o.phone||'Not available')}
+          </p>
+
+          <hr>
+
+          <h4>Delivery Tracking</h4>
+
+          <div style="margin:15px 0;">
+
+            ${deliverySteps.map((step,index)=>{
+
+              const completed =
+                currentStep >= index && currentStep !== -1;
+
+              return `
+
+                <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
+
+                  <div style="
+                    width:28px;
+                    height:28px;
+                    min-width:28px;
+                    border-radius:50%;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    background:${completed?'#16834a':'#ddd'};
+                    color:${completed?'white':'#555'};
+                    font-weight:bold;
+                  ">
+                    ${completed?'✓':index+1}
+                  </div>
+
+                  <strong style="color:${completed?'#16834a':'#777'};">
+                    ${step.toUpperCase()}
+                  </strong>
+
+                </div>
+
+              `;
+
+            }).join('')}
+
           </div>
+
+          ${currentStep===-1 ? `
+            <p class="message error">
+              Delivery status is currently unavailable. Please contact support.
+            </p>
+          ` : ''}
+
         </div>
-      </div>
-    </div>
-  `).join('');
+
+      `;
+
+    }).join('')}
+  `;
 }
 
-  
-async function loadSeller(){
-  if(!currentUser){
-    $('seller-access').innerHTML =
-      'Please log in to apply or manage a seller account.';
-    $('seller-tools').classList.add('hide');
-    $('seller-application-panel').classList.remove('hide');
-    return;
-  }
 window.editSellerProduct = async function(id){
   if(!currentUser||currentProfile?.role!=='seller'){
     alert('Only approved sellers can edit products.');
