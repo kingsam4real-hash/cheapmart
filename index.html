@@ -1311,7 +1311,7 @@ async function loadAdminOrders(){
 
 }
 
-async function updateAdminOrder(orderId){
+window.updateAdminOrder = async function(orderId){
   alert('Update button is working!');
 
   if(!currentUser || currentProfile?.role !== 'admin'){
@@ -1360,7 +1360,7 @@ async function loadAccount(){
 
     $('my-orders').textContent = 'Sign in to view your orders.';
     return;
-  }
+  };
 
   await loadProfile();
 
