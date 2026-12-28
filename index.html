@@ -493,7 +493,17 @@ const states = [
 
 const $ = id => document.getElementById(id);
 
-const client = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
+const client = window.supabase?.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
 
 if (!client) {
   document.body.insertAdjacentHTML(
