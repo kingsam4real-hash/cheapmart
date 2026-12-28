@@ -524,7 +524,9 @@ window.showPage = function(page){
 
   window.scrollTo({top:0,behavior:'smooth'});
 };
-
+$('manage-sellers-btn')?.addEventListener('click',()=>{
+  loadSellerApplications();
+});
 document.querySelectorAll('[data-page]').forEach(b=>{
   b.addEventListener('click',()=>showPage(b.dataset.page));
 });
