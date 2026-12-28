@@ -1509,7 +1509,7 @@ $('seller-delivery-form').addEventListener('submit',async e=>{
   $('seller-delivery-fee').value = '';
 });
 
-client.auth.onAuthStateChange((_event,session)=>{
+client.auth.onAuthStateChange((event,session)=>{
   setTimeout(async()=>{
     currentUser = session?.user||null;
 
@@ -1522,9 +1522,17 @@ client.auth.onAuthStateChange((_event,session)=>{
     }
 
     updateAuthNav();
+
+    if(event === 'PASSWORD_RECOVERY'){
+      showPage('auth');
+
+      $('page-auth').querySelector('.two').classList.add('hide');
+      $('forgot-password-panel').classList.add('hide');
+      $('new-password-panel').classList.remove('hide');
+    }
+
   },0);
 });
-
 (async()=>{
   try{
     const {data:{session},error} = await client.auth.getSession();
