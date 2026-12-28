@@ -1193,7 +1193,8 @@ async function loadAdminDashboard(){
   alert(data);
   await loadSellerApplications();
 };
-  async function loadAdminOrders(){
+  
+async function loadAdminOrders(){
 
   const box = $('admin-orders-list');
 
@@ -1204,8 +1205,7 @@ async function loadAdminDashboard(){
 
   box.innerHTML = '<p>Loading customer orders...</p>';
 
- 
-    const {data,error} = await client.rpc('admin_get_all_orders');
+  const {data,error} = await client.rpc('admin_get_all_orders');
 
   if(error){
     box.innerHTML =
@@ -1221,36 +1221,96 @@ async function loadAdminDashboard(){
     return;
   }
 
+  const orderStatuses = [
+    'pending_payment',
+    'paid',
+    'processing',
+    'shipped',
+    'delivered',
+    'cancelled'
+  ];
+
+  const deliveryStatuses = [
+    'pending',
+    'processing',
+    'shipped',
+    'delivered'
+  ];
+
   box.innerHTML =
-    '<h3>Customer Orders</h3>' +
+    '<h3>Customer Orders (' + data.length + ')</h3>' +
 
     data.map(order=>`
-      <div class="panel" style="margin-top:12px;">
+
+      <div class="panel" style="margin-top:15px;">
 
         <h4>Order #${escapeHtml(order.id)}</h4>
 
-        <p>Customer ID: ${escapeHtml(order.customer_id||'')}</p>
+        <p><strong>Customer ID:</strong>
+        ${escapeHtml(order.customer_id||'')}</p>
 
-        <p>Total: ₦${Number(order.total_amount||0).toLocaleString()}</p>
+        <p><strong>Total:</strong>
+        ₦${Number(order.total_amount||0).toLocaleString()}</p>
 
-        <p>Delivery Fee: ₦${Number(order.delivery_total||0).toLocaleString()}</p>
+        <p><strong>Delivery Fee:</strong>
+        ₦${Number(order.delivery_total||0).toLocaleString()}</p>
 
-        <p>Order Status: <strong>${escapeHtml(order.status||'Unknown')}</strong></p>
+        <p><strong>Payment / Order Status:</strong>
+        ${escapeHtml(order.status||'Unknown')}</p>
 
-        <p>Delivery Status: ${escapeHtml(order.delivery_state||'Not set')}</p>
+        <p><strong>Delivery Status:</strong>
+        ${escapeHtml(order.delivery_state||'Not set')}</p>
 
-        <p>Phone: ${escapeHtml(order.phone||'Not provided')}</p>
+        <p><strong>Phone:</strong>
+        ${escapeHtml(order.phone||'Not provided')}</p>
 
-        <p>Address: ${escapeHtml(order.delivery_address||'Not provided')}</p>
+        <p><strong>Address:</strong>
+        ${escapeHtml(order.delivery_address||'Not provided')}</p>
 
-        <p>Date: ${escapeHtml(order.created_at ? new Date(order.created_at).toLocaleString() : 'Unknown')}</p>
+        <p><strong>Date:</strong>
+        ${escapeHtml(order.created_at ?
+          new Date(order.created_at).toLocaleString() : 'Unknown')}</p>
 
-        <p>Payment Reference: ${escapeHtml(order.payment_reference||'Not provided')}</p>
+        <p><strong>Payment Reference:</strong>
+        ${escapeHtml(order.payment_reference||'Not provided')}</p>
+
+        <hr>
+
+        <label>Update Order Status</label>
+
+        <select id="order-status-${escapeHtml(order.id)}">
+          ${orderStatuses.map(status=>`
+            <option value="${status}"
+              ${order.status===status?'selected':''}>
+              ${status.replace(/_/g,' ').toUpperCase()}
+            </option>
+          `).join('')}
+        </select>
+
+        <label>Update Delivery Status</label>
+
+        <select id="delivery-status-${escapeHtml(order.id)}">
+          ${deliveryStatuses.map(status=>`
+            <option value="${status}"
+              ${order.delivery_state===status?'selected':''}>
+              ${status.toUpperCase()}
+            </option>
+          `).join('')}
+        </select>
+
+        <button
+          type="button"
+          onclick="updateAdminOrder('${escapeHtml(order.id)}')"
+          style="margin-top:12px;">
+          Update Order
+        </button>
 
       </div>
+
     `).join('');
 
 }
+
 async function loadAccount(){
   if(!currentUser){
     $('account-status').innerHTML =
