@@ -1635,8 +1635,11 @@ client.auth.onAuthStateChange((event,session)=>{
 
     updateAuthNav();
 
-    await loadCart();
-    await loadProducts();
+await loadProducts();
+
+loadCart().catch(error=>{
+  console.error('Cart loading error:',error);
+});
 
   }catch(error){
     console.error('CheapMart startup error:',error);
