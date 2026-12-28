@@ -1233,7 +1233,7 @@ $('seller-delivery-form').addEventListener('submit',async e=>{
 client.auth.onAuthStateChange((_event,session)=>{
   setTimeout(async()=>{
     currentUser = session?.user||null;
-    updateAuthNav();
+
     await loadCart();
 
     if(currentUser){
@@ -1241,6 +1241,8 @@ client.auth.onAuthStateChange((_event,session)=>{
     }else{
       currentProfile = null;
     }
+
+    updateAuthNav();
   },0);
 });
 
