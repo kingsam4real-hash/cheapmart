@@ -1205,9 +1205,7 @@ async function loadAdminDashboard(){
   box.innerHTML = '<p>Loading customer orders...</p>';
 
   const {data,error} = await client
-    .from('orders')
-    .select('id,customer_id,total_amount,status,delivery_address,phone,created_at,payment_reference,delivery_total,delivery_state')
-    .order('created_at',{ascending:false});
+    const {data,error} = await client.rpc('admin_get_all_orders');
 
   if(error){
     box.innerHTML =
