@@ -1449,14 +1449,16 @@ window.updateAdminOrder = async function(orderId){
   await loadAdminOrders();
 }; 
 
+
 async function loadAccount(){
+
   if(!currentUser){
     $('account-status').innerHTML =
       'Please <button class="btn" type="button" onclick="showPage(\'auth\')">log in</button> to view your account.';
 
     $('my-orders').textContent = 'Sign in to view your orders.';
     return;
-  };
+  }
 
   await loadProfile();
 
@@ -1474,27 +1476,72 @@ async function loadAccount(){
 
   const {data,error} = await client
     .from('orders')
-    .select('id,total_amount,delivery_total,status,created_at')
+    .select('id,total_amount,delivery_total,status,delivery_status,delivery_state,created_at')
     .eq('customer_id',currentUser.id)
     .order('created_at',{ascending:false})
     .limit(30);
 
-  $('my-orders').innerHTML = error
-    ? `Unable to load orders: ${escapeHtml(error.message)}`
-    : (data?.length
-      ? data.map(o=>`
-        <div class="cart-row">
-          <div>
-            <strong>Order ${escapeHtml(o.id.slice(0,8))}</strong>
-            <div class="muted">${new Date(o.created_at).toLocaleString()}</div>
-          </div>
-          <div>
-            <strong>${money(Number(o.total_amount)+Number(o.delivery_total||0))}</strong>
-            <div class="pill">${escapeHtml(o.status)}</div>
-          </div>
-        </div>
-      `).join('')
-      : 'No orders yet.');
+  if(error){
+    $('my-orders').innerHTML =
+      '<p class="error">Unable to load orders: ' +
+      escapeHtml(error.message) + '</p>';
+    return;
+  }
+
+  if(!data || !data.length){
+    $('my-orders').innerHTML = '<p>No orders yet.</p>';
+    return;
+  }
+
+  $('my-orders').innerHTML = `
+    <h3>My Orders (${data.length})</h3>
+
+    ${data.map(o=>`
+
+      <div class="panel" style="margin:15px 0;padding:15px;">
+
+        <h4>Order #${escapeHtml(o.id.slice(0,8))}</h4>
+
+        <p class="muted">
+          ${escapeHtml(o.created_at ?
+            new Date(o.created_at).toLocaleString() : 'Date unavailable')}
+        </p>
+
+        <p>
+          <strong>Order Total:</strong>
+          ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
+        </p>
+
+        <hr>
+
+        <h4>Order Status</h4>
+
+        <p>
+          <span class="pill">
+            ${escapeHtml((o.status||'pending_payment').replace(/_/g,' ').toUpperCase())}
+          </span>
+        </p>
+
+        <hr>
+
+        <h4>Delivery Tracking</h4>
+
+        <p>
+          <strong>Delivery Location:</strong>
+          ${escapeHtml(o.delivery_state||'Not available')}
+        </p>
+
+        <p>
+          <strong>Delivery Progress:</strong>
+          <span class="pill">
+            ${escapeHtml((o.delivery_status||'pending').toUpperCase())}
+          </span>
+        </p>
+
+      </div>
+
+    `).join('')}
+  `;
 }
 
 $('seller-application-form').addEventListener('submit',async e=>{
