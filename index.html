@@ -1285,6 +1285,22 @@ async function loadAdminOrders(){
     'delivered'
   ];
 
+  const statusTabs = [
+    {value:'all', label:'All Orders'},
+    {value:'pending_payment', label:'Pending Payment'},
+    {value:'paid', label:'Paid'},
+    {value:'processing', label:'Processing'},
+    {value:'shipped', label:'Shipped'},
+    {value:'delivered', label:'Delivered'},
+    {value:'cancelled', label:'Cancelled'}
+  ];
+
+  function normalStatus(order){
+    return String(order.status||'').toLowerCase().trim();
+  }
+
+  let activeStatus = 'all';
+
   box.innerHTML =
     '<h3>Customer Orders (' + orders.length + ')</h3>' +
 
@@ -1294,19 +1310,31 @@ async function loadAdminOrders(){
       'placeholder="Search customer, phone, order ID or payment reference..." ' +
       'style="width:100%;padding:12px;margin:12px 0;border:1px solid #ccc;border-radius:8px;">' +
 
-    '<p id="admin-order-count">' +
-      'Showing ' + orders.length + ' orders' +
-    '</p>' +
+    '<div id="admin-order-tabs" style="display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:5px 0 12px;margin:8px 0;">' +
+      statusTabs.map(tab=>{
+        const count = tab.value==='all'
+          ? orders.length
+          : orders.filter(order=>normalStatus(order)===tab.value).length;
 
-    '<p id="admin-order-empty" style="display:none;">' +
-      'No matching orders found.' +
-    '</p>' +
+        return '<button type="button" class="btn ' +
+          (tab.value==='all' ? '' : 'secondary') +
+          '" data-admin-order-filter="' + tab.value + '" aria-pressed="' +
+          (tab.value==='all' ? 'true' : 'false') +
+          '" style="flex:0 0 auto;">' + tab.label + ' (' + count + ')</button>';
+      }).join('') +
+    '</div>' +
 
+    '<p id="admin-order-count">Showing ' + orders.length + ' of ' + orders.length + ' orders</p>' +
+
+    '<p id="admin-order-empty" style="display:none;">No matching orders found.</p>' +
+
+    '<div id="admin-order-results">' +
     orders.map(order=>`
 
       <div
         class="panel"
         data-admin-order-card
+        data-status="${escapeHtml(normalStatus(order))}"
         data-search="${escapeHtml([
           order.customer_name,
           order.phone,
@@ -1383,7 +1411,7 @@ async function loadAdminOrders(){
         <select id="order-status-${escapeHtml(order.id)}">
           ${orderStatuses.map(status=>`
             <option value="${status}"
-              ${order.status===status?'selected':''}>
+              ${normalStatus(order)===status?'selected':''}>
               ${status.replace(/_/g,' ').toUpperCase()}
             </option>
           `).join('')}
@@ -1394,7 +1422,7 @@ async function loadAdminOrders(){
         <select id="delivery-status-${escapeHtml(order.id)}">
           ${deliveryStatuses.map(status=>`
             <option value="${status}"
-              ${order.delivery_status===status?'selected':''}>
+              ${String(order.delivery_status||'pending').toLowerCase()===status?'selected':''}>
               ${status.toUpperCase()}
             </option>
           `).join('')}
@@ -1410,43 +1438,55 @@ async function loadAdminOrders(){
 
       </div>
 
-    `).join('');
+    `).join('') +
+    '</div>';
 
-  // ADMIN ORDER SEARCH
+  // ADMIN ORDER SEARCH AND STATUS TABS
 
   const searchInput = box.querySelector('#admin-order-search');
+  const tabButtons = box.querySelectorAll('[data-admin-order-filter]');
 
-  searchInput.addEventListener('input',function(){
-
-    const term = this.value.toLowerCase().trim();
-
+  function filterAdminOrders(){
+    const term = searchInput.value.toLowerCase().trim();
     const cards = box.querySelectorAll('[data-admin-order-card]');
-
     let visible = 0;
 
     cards.forEach(card=>{
-
       const searchText =
         (card.getAttribute('data-search')||'').toLowerCase();
+      const cardStatus =
+        (card.getAttribute('data-status')||'').toLowerCase();
+      const matchesSearch = searchText.includes(term);
+      const matchesStatus =
+        activeStatus==='all' || cardStatus===activeStatus;
+      const show = matchesSearch && matchesStatus;
 
-      const matches = searchText.includes(term);
-
-      card.style.display = matches ? '' : 'none';
-
-      if(matches){
-        visible++;
-      }
-
+      card.style.display = show ? '' : 'none';
+      if(show) visible++;
     });
 
     $('admin-order-count').textContent =
       'Showing ' + visible + ' of ' + orders.length + ' orders';
 
     $('admin-order-empty').style.display =
-      visible === 0 ? 'block' : 'none';
+      visible===0 ? 'block' : 'none';
+  }
 
+  searchInput.addEventListener('input',filterAdminOrders);
+
+  tabButtons.forEach(button=>{
+    button.addEventListener('click',()=>{
+      activeStatus = button.getAttribute('data-admin-order-filter');
+
+      tabButtons.forEach(tab=>{
+        const selected = tab===button;
+        tab.classList.toggle('secondary',!selected);
+        tab.setAttribute('aria-pressed',selected?'true':'false');
+      });
+
+      filterAdminOrders();
+    });
   });
-
 }
 
 
