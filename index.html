@@ -1958,6 +1958,82 @@ async function loadSellerProducts(){
   `).join('');
 }
 
+async function loadSellerEarnings(){
+  const messageBox = $('seller-earnings-message');
+  const historyBox = $('seller-earnings-history');
+
+  messageBox.textContent = 'Loading your earnings...';
+
+  const {data,error} = await client
+    .from('commissions')
+    .select('sale_amount,commission_amount,status,created_at')
+    .eq('seller_id',currentUser.id)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    messageBox.textContent = 'Unable to load earnings: '+error.message;
+    return;
+  }
+
+  const records = data || [];
+
+  const validRecords = records.filter(
+    r => r.status !== 'refunded'
+  );
+
+  const totalSales = validRecords.reduce(
+    (sum,r)=>sum+Number(r.sale_amount||0),0
+  );
+
+  const totalEarnings = validRecords.reduce(
+    (sum,r)=>sum+
+      Number(r.sale_amount||0)-
+      Number(r.commission_amount||0),0
+  );
+
+  const pending = records
+    .filter(r=>r.status==='pending')
+    .reduce((sum,r)=>sum+
+      Number(r.sale_amount||0)-
+      Number(r.commission_amount||0),0);
+
+  const available = records
+    .filter(r=>r.status==='earned')
+    .reduce((sum,r)=>sum+
+      Number(r.sale_amount||0)-
+      Number(r.commission_amount||0),0);
+
+  $('seller-total-sales').textContent = money(totalSales);
+  $('seller-total-earnings').textContent = money(totalEarnings);
+  $('seller-pending-earnings').textContent = money(pending);
+  $('seller-available-earnings').textContent = money(available);
+
+  messageBox.textContent = records.length
+    ? 'Your earnings are updated.'
+    : 'No earnings recorded yet.';
+
+  historyBox.innerHTML = records.length
+    ? records.map(r=>{
+        const earnings =
+          Number(r.sale_amount||0)-
+          Number(r.commission_amount||0);
+
+        return `
+          <div class="cart-row">
+            <div>
+              <strong>${money(earnings)}</strong>
+              <div class="muted">
+                Sale: ${money(r.sale_amount)}
+                · ${new Date(r.created_at).toLocaleDateString()}
+              </div>
+            </div>
+            <span class="pill">${escapeHtml(r.status)}</span>
+          </div>
+        `;
+      }).join('')
+    : '';
+}
+
 async function loadSeller(){
   if(!currentUser){
     $('seller-access').innerHTML =
