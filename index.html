@@ -2058,8 +2058,11 @@ async function loadSeller(){
   await loadSellerProducts();
   await loadSellerEarnings();
 }
+
+// Close loadSeller() before registering form handlers.
+}
+
 $('seller-product-form').addEventListener('submit',async e=>{
-  e.preventDefault();
 
   if(!currentUser||currentProfile?.role!=='seller'){
     message('upload-message','Only approved sellers can upload products.');
