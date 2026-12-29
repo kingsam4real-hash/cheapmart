@@ -2561,6 +2561,78 @@ window.loadAdminRevenueReports = loadAdminRevenueReports;
 }
 
 window.loadAdminRevenueChart = loadAdminRevenueChart;
+  
+async function loadAdminMonthlyRevenue(){
+
+  const box = $('admin-monthly-revenue');
+
+  if(!box) return;
+
+  box.innerHTML = '<p>Loading monthly revenue...</p>';
+
+  const { data, error } = await client.rpc(
+    'admin_get_monthly_revenue'
+  );
+
+  if(error){
+    box.innerHTML =
+      '<p class="message error">' +
+      escapeHtml(error.message) +
+      '</p>';
+    return;
+  }
+
+  if(!Array.isArray(data) || data.length === 0){
+    box.innerHTML = '<p>No monthly data available.</p>';
+    return;
+  }
+
+  const maxSales = Math.max(
+    1,
+    ...data.map(item => Number(item.sales || 0))
+  );
+
+  const maxCommission = Math.max(
+    1,
+    ...data.map(item => Number(item.commission || 0))
+  );
+
+  box.innerHTML = `
+    <h3>Monthly Performance — Last 12 Months</h3>
+
+    ${data.map(item => {
+      const sales = Number(item.sales || 0);
+      const commission = Number(item.commission || 0);
+
+      return `
+        <div style="margin:14px 0;padding-bottom:10px;border-bottom:1px solid #ddd;">
+          <strong>${escapeHtml(item.month)}</strong>
+
+          <p style="font-size:13px;margin:6px 0;">
+            Sales: ${money(sales)}
+          </p>
+
+          <div style="background:#e5e7eb;height:9px;border-radius:8px;">
+            <div style="background:#16834a;width:${sales/maxSales*100}%;height:9px;border-radius:8px;"></div>
+          </div>
+
+          <p style="font-size:13px;margin:6px 0;">
+            Commission: ${money(commission)}
+          </p>
+
+          <div style="background:#e5e7eb;height:9px;border-radius:8px;">
+            <div style="background:#d97706;width:${commission/maxCommission*100}%;height:9px;border-radius:8px;"></div>
+          </div>
+
+          <small>Orders: ${Number(item.orders || 0)}</small>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+window.loadAdminMonthlyRevenue = loadAdminMonthlyRevenue;
+
 })();
 </script>
 
