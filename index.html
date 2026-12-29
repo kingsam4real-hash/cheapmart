@@ -1207,7 +1207,7 @@ async function loadAdminDashboard(){
   $('admin-message').className = 'message ok';
 
   await loadAdminCommissionSummary();
-}
+await loadAdminRevenueReports();
   async function loadSellerApplications(){
 
   const box = $('admin-sellers-list');
