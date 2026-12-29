@@ -567,6 +567,20 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   </div>
 </div>
 
+<div class="panel" style="margin-top:20px;">
+  <h3>Monthly Revenue Chart</h3>
+  <p class="muted">Compare product sales and CheapMart commission over the last 12 months.</p>
+
+  <button class="btn" type="button"
+    onclick="loadAdminMonthlyRevenue()">
+    Refresh Monthly Chart
+  </button>
+
+  <div id="admin-monthly-revenue" style="margin-top:15px;">
+    <p class="muted">Tap Refresh Monthly Chart to load your figures.</p>
+  </div>
+</div>
+
 <div id="admin-message" class="message"></div>
 
   <div id="admin-products-list" class="panel hide" style="margin-top:20px;"></div>
