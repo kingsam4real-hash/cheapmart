@@ -2427,6 +2427,42 @@ window.toggleSellerProduct = async function(id, active) {
 
 window.loadAdminCommissionSummary =
   loadAdminCommissionSummary;
+  async function loadAdminRevenueReports(){
+
+  const box = $('admin-revenue-reports');
+
+  box.innerHTML = '<p>Loading revenue reports...</p>';
+
+  const { data, error } = await client.rpc(
+    'admin_get_revenue_reports'
+  );
+
+  if(error){
+    box.innerHTML =
+      '<p class="message error">' +
+      escapeHtml(error.message) +
+      '</p>';
+    return;
+  }
+
+  const periods = [
+    ['Today', data.today],
+    ['This Week', data.this_week],
+    ['This Month', data.this_month],
+    ['All Time', data.all_time]
+  ];
+
+  box.innerHTML = periods.map(([name, report]) => `
+    <div class="panel" style="margin-top:12px;">
+      <h4>${name}</h4>
+      <p>Product Sales: <strong>${money(report.sales)}</strong></p>
+      <p>CheapMart Commission: <strong>${money(report.commission)}</strong></p>
+      <p>Orders: <strong>${Number(report.orders || 0).toLocaleString()}</strong></p>
+    </div>
+  `).join('');
+}
+
+window.loadAdminRevenueReports = loadAdminRevenueReports;
 })();
 </script>
 
