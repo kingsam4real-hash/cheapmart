@@ -2375,6 +2375,58 @@ window.toggleSellerProduct = async function(id, active) {
   await loadSellerProducts();
   await loadProducts();
 };
+  async function loadAdminCommissionSummary(){
+
+  const message = $('admin-commission-message');
+
+  message.textContent = 'Loading revenue figures...';
+  message.className = 'message';
+
+  const { data, error } = await client.rpc(
+    'admin_get_commission_summary'
+  );
+
+  if(error){
+    message.textContent =
+      'Unable to load revenue: ' + error.message;
+    message.className = 'message error';
+    return;
+  }
+
+  const money = value =>
+    '₦' + Number(value || 0).toLocaleString(
+      'en-NG',
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }
+    );
+
+  $('admin-total-sales').textContent =
+    money(data.total_sales);
+
+  $('admin-total-commission').textContent =
+    money(data.total_commission);
+
+  $('admin-seller-share').textContent =
+    money(data.seller_share);
+
+  $('admin-pending-commission').textContent =
+    money(data.pending_commission);
+
+  $('admin-earned-commission').textContent =
+    money(data.earned_commission);
+
+  $('admin-commission-orders').textContent =
+    Number(data.order_count || 0).toLocaleString();
+
+  message.textContent =
+    'Revenue figures updated successfully.';
+  message.className = 'message ok';
+}
+
+window.loadAdminCommissionSummary =
+  loadAdminCommissionSummary;
 })();
 </script>
 
