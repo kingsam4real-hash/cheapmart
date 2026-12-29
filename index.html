@@ -539,47 +539,69 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   <p id="admin-commission-message" class="message"></p>
 </div>
 
-<div id="admin-revenue-reports" class="panel" style="margin-top:20px;">
-  <h3>Revenue Reports</h3>
-  <p class="muted">Sales and commission by period</p>
-
-  <button class="btn" type="button"
-    onclick="loadAdminRevenueReports()">
-    Refresh Reports
-  </button>
-
-  <p class="muted">
-    Tap Refresh Reports to load your figures.
-  </p>
-</div>
 
 <div class="panel" style="margin-top:20px;">
-  <h3>30-Day Revenue Chart</h3>
-  <p class="muted">Daily product sales and CheapMart commission</p>
+  <h3>Revenue Reports &amp; Charts</h3>
+  <p class="muted">Tap a section to open it. Only one section stays open at a time.</p>
 
-  <button class="btn" type="button"
-    onclick="loadAdminRevenueChart()">
-    Refresh Chart
-  </button>
+  <div style="border-top:1px solid #ddd;margin-top:12px;">
 
-  <div id="admin-revenue-chart" style="margin-top:15px;">
-    <p class="muted">Tap Refresh Chart to load your figures.</p>
+    <button class="btn" type="button"
+      style="width:100%;text-align:left;margin-top:10px;"
+      onclick="toggleRevenueFolder('revenue-reports-folder')">
+      📁 Revenue Reports
+    </button>
+
+    <div id="revenue-reports-folder" style="display:none;padding:12px 4px;">
+      <p class="muted">Sales and commission by period</p>
+
+      <button class="btn" type="button"
+        onclick="loadAdminRevenueReports()">
+        Refresh Reports
+      </button>
+    </div>
+
+    <button class="btn" type="button"
+      style="width:100%;text-align:left;margin-top:10px;"
+      onclick="toggleRevenueFolder('revenue-daily-folder')">
+      📁 30-Day Revenue Chart
+    </button>
+
+    <div id="revenue-daily-folder" style="display:none;padding:12px 4px;">
+      <p class="muted">Daily product sales and CheapMart commission</p>
+
+      <button class="btn" type="button"
+        onclick="loadAdminRevenueChart()">
+        Refresh Chart
+      </button>
+
+      <div id="admin-revenue-chart" style="margin-top:15px;">
+        <p class="muted">Tap Refresh Chart to load your figures.</p>
+      </div>
+    </div>
+
+    <button class="btn" type="button"
+      style="width:100%;text-align:left;margin-top:10px;"
+      onclick="toggleRevenueFolder('revenue-monthly-folder')">
+      📁 Monthly Revenue Chart
+    </button>
+
+    <div id="revenue-monthly-folder" style="display:none;padding:12px 4px;">
+      <p class="muted">Compare sales and commission over the last 12 months.</p>
+
+      <button class="btn" type="button"
+        onclick="loadAdminMonthlyRevenue()">
+        Refresh Monthly Chart
+      </button>
+
+      <div id="admin-monthly-revenue" style="margin-top:15px;">
+        <p class="muted">Tap Refresh Monthly Chart to load your figures.</p>
+      </div>
+    </div>
+
   </div>
 </div>
 
-<div class="panel" style="margin-top:20px;">
-  <h3>Monthly Revenue Chart</h3>
-  <p class="muted">Compare product sales and CheapMart commission over the last 12 months.</p>
-
-  <button class="btn" type="button"
-    onclick="loadAdminMonthlyRevenue()">
-    Refresh Monthly Chart
-  </button>
-
-  <div id="admin-monthly-revenue" style="margin-top:15px;">
-    <p class="muted">Tap Refresh Monthly Chart to load your figures.</p>
-  </div>
-</div>
 
 <div id="admin-message" class="message"></div>
 
