@@ -1575,6 +1575,8 @@ async function loadAccount(){
     console.error('Order items loading error:',itemsError);
   }
 
+  const allItems = items || [];
+
   const deliverySteps = [
     'pending',
     'processing',
@@ -1582,236 +1584,273 @@ async function loadAccount(){
     'delivered'
   ];
 
+  function getOrderGroup(order){
+    const status = (order.status||'').toLowerCase();
+    const delivery = (order.delivery_status||'').toLowerCase();
+
+    if(status==='cancelled'){
+      return 'cancelled';
+    }
+
+    if(status==='delivered' || delivery==='delivered'){
+      return 'delivered';
+    }
+
+    return 'ongoing';
+  }
+
+  const grouped = {
+    ongoing:data.filter(o=>getOrderGroup(o)==='ongoing'),
+    delivered:data.filter(o=>getOrderGroup(o)==='delivered'),
+    cancelled:data.filter(o=>getOrderGroup(o)==='cancelled')
+  };
+
   $('my-orders').innerHTML = `
     <h3>My Orders (${data.length})</h3>
 
-    ${data.map(o=>{
+    <input
+      id="customer-order-search"
+      type="search"
+      placeholder="Search order ID or product name..."
+      aria-label="Search orders"
+      style="width:100%;padding:12px;margin:12px 0;border:1px solid #ccc;border-radius:8px;">
 
-      const orderItems = (items||[]).filter(
-        item=>item.order_id===o.id
-      );
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0;">
+      <button type="button" class="btn" data-order-filter="ongoing">
+        Ongoing (${grouped.ongoing.length})
+      </button>
 
-      const deliveryStatus =
-        (o.delivery_status||'pending').toLowerCase();
+      <button type="button" class="btn secondary" data-order-filter="delivered">
+        Delivered (${grouped.delivered.length})
+      </button>
 
-      const currentStep =
-        deliverySteps.indexOf(deliveryStatus);
+      <button type="button" class="btn secondary" data-order-filter="cancelled">
+        Cancelled (${grouped.cancelled.length})
+      </button>
+    </div>
 
-      return `
+    <p id="customer-order-count" class="muted"></p>
 
-        <div class="panel" style="margin:15px 0;padding:15px;">
+    <p id="customer-order-empty" style="display:none;">
+      No matching orders found.
+    </p>
 
-          <h3>Order #${escapeHtml(o.id.slice(0,8))}</h3>
+    <div id="customer-order-list">
+      ${data.map(o=>{
 
-          <p class="muted">
-            ${escapeHtml(o.created_at ?
-              new Date(o.created_at).toLocaleString() : 'Date unavailable')}
-          </p>
+        const orderItems = allItems.filter(
+          item=>item.order_id===o.id
+        );
 
-          <hr>
+        const group = getOrderGroup(o);
+        const status =
+          (o.status||'pending_payment').replace(/_/g,' ').toUpperCase();
 
-          <h4>Products Purchased</h4>
+        const deliveryStatus =
+          (o.delivery_status||'pending').toLowerCase();
 
-          ${orderItems.length
-            ? orderItems.map(item=>`
+        const currentStep = deliverySteps.indexOf(deliveryStatus);
 
-              <div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px 0;border-bottom:1px solid #ddd;">
+        const productNames = orderItems.map(
+          item=>item.products?.name||'Product'
+        ).join(' ');
 
-                ${item.products?.image_url ? `
-                  <img
-                    src="${escapeHtml(item.products.image_url)}"
-                    alt="${escapeHtml(item.products.name||'Product')}"
-                    style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
-                ` : ''}
+        const searchText = [
+          o.id,
+          status,
+          productNames
+        ].join(' ').toLowerCase();
 
-                <div style="flex:1;">
-                  <strong>${escapeHtml(item.products?.name||'Product unavailable')}</strong>
-                  <p>Quantity: ${Number(item.quantity||0)}</p>
-                  <p>Unit Price: ${money(Number(item.unit_price||0))}</p>
-                  <p>Subtotal: ${money(Number(item.quantity||0)*Number(item.unit_price||0))}</p>
-                </div>
+        return `
+          <details
+            class="panel customer-order-card"
+            data-order-group="${group}"
+            data-order-search="${escapeHtml(searchText)}"
+            style="margin:12px 0;padding:14px;">
 
-              </div>
+            <summary style="cursor:pointer;font-weight:700;">
+              <span>Order #${escapeHtml(o.id.slice(0,8))}</span>
+              <span class="pill" style="margin-left:6px;">
+                ${escapeHtml(status)}
+              </span>
+              <p class="muted" style="font-weight:400;margin:6px 0 0;">
+                ${escapeHtml(o.created_at ?
+                  new Date(o.created_at).toLocaleString() : 'Date unavailable')}
+              </p>
+              <p style="margin:5px 0 0;">
+                Total: ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
+              </p>
+              <small class="muted">Tap to view order details</small>
+            </summary>
 
-            `).join('')
-            : '<p>Product details unavailable.</p>'
-          }
+            <hr>
 
-          <hr>
+            <h4>Products Purchased</h4>
 
-          <h4>Order Payment</h4>
+            ${orderItems.length
+              ? orderItems.map(item=>`
+                <div style="display:flex;gap:12px;align-items:center;margin:12px 0;padding:10px 0;border-bottom:1px solid #ddd;">
+                  ${item.products?.image_url ? `
+                    <img
+                      src="${escapeHtml(item.products.image_url)}"
+                      alt="${escapeHtml(item.products.name||'Product')}"
+                      style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
+                  ` : ''}
 
-          <p>
-            <strong>Products Total:</strong>
-            ${money(Number(o.total_amount||0))}
-          </p>
-
-          <p>
-            <strong>Delivery Fee:</strong>
-            ${money(Number(o.delivery_total||0))}
-          </p>
-
-          <p>
-            <strong>Grand Total:</strong>
-            ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
-          </p>
-
-          <p>
-            <strong>Order Status:</strong>
-            <span class="pill">
-              ${escapeHtml((o.status||'pending_payment').replace(/_/g,' ').toUpperCase())}
-            </span>
-          </p>
-
-          <hr>
-
-          <h4>Delivery Information</h4>
-
-          <p>
-            <strong>Delivery State:</strong>
-            ${escapeHtml(o.delivery_state||'Not available')}
-          </p>
-
-          <p>
-            <strong>Delivery Address:</strong>
-            ${escapeHtml(o.delivery_address||'Not available')}
-          </p>
-
-          <p>
-            <strong>Phone Number:</strong>
-            ${escapeHtml(o.phone||'Not available')}
-          </p>
-
-          <hr>
-
-          <h4>Delivery Tracking</h4>
-
-          <div style="margin:15px 0;">
-
-            ${deliverySteps.map((step,index)=>{
-
-              const completed =
-                currentStep >= index && currentStep !== -1;
-
-              return `
-
-                <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
-
-                  <div style="
-                    width:28px;
-                    height:28px;
-                    min-width:28px;
-                    border-radius:50%;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    background:${completed?'#16834a':'#ddd'};
-                    color:${completed?'white':'#555'};
-                    font-weight:bold;
-                  ">
-                    ${completed?'✓':index+1}
+                  <div style="flex:1;min-width:0;">
+                    <strong>${escapeHtml(item.products?.name||'Product unavailable')}</strong>
+                    <p>Quantity: ${Number(item.quantity||0)}</p>
+                    <p>Unit Price: ${money(Number(item.unit_price||0))}</p>
+                    <p>Subtotal: ${money(Number(item.quantity||0)*Number(item.unit_price||0))}</p>
                   </div>
-
-                  <strong style="color:${completed?'#16834a':'#777'};">
-                    ${step.toUpperCase()}
-                  </strong>
-
                 </div>
+              `).join('')
+              : '<p>Product details unavailable.</p>'
+            }
 
-              `;
+            <hr>
 
-            }).join('')}
+            <h4>Order Payment</h4>
 
-          </div>
-
-          ${currentStep===-1 ? `
-            <p class="message error">
-              Delivery status is currently unavailable. Please contact support.
+            <p>
+              <strong>Products Total:</strong>
+              ${money(Number(o.total_amount||0))}
             </p>
-          ` : ''}
 
-        </div>
+            <p>
+              <strong>Delivery Fee:</strong>
+              ${money(Number(o.delivery_total||0))}
+            </p>
 
-      `;
+            <p>
+              <strong>Grand Total:</strong>
+              ${money(Number(o.total_amount||0)+Number(o.delivery_total||0))}
+            </p>
 
-    }).join('')}
+            <p>
+              <strong>Order Status:</strong>
+              <span class="pill">${escapeHtml(status)}</span>
+            </p>
+
+            <hr>
+
+            <h4>Delivery Information</h4>
+
+            <p>
+              <strong>Delivery State:</strong>
+              ${escapeHtml(o.delivery_state||'Not available')}
+            </p>
+
+            <p>
+              <strong>Delivery Address:</strong>
+              ${escapeHtml(o.delivery_address||'Not available')}
+            </p>
+
+            <p>
+              <strong>Phone Number:</strong>
+              ${escapeHtml(o.phone||'Not available')}
+            </p>
+
+            <hr>
+
+            <h4>Delivery Tracking</h4>
+
+            <div style="margin:15px 0;">
+              ${deliverySteps.map((step,index)=>{
+                const completed =
+                  currentStep >= index && currentStep !== -1;
+
+                return `
+                  <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
+                    <div style="
+                      width:28px;
+                      height:28px;
+                      min-width:28px;
+                      border-radius:50%;
+                      display:flex;
+                      align-items:center;
+                      justify-content:center;
+                      background:${completed?'#16834a':'#ddd'};
+                      color:${completed?'white':'#555'};
+                      font-weight:bold;
+                    ">
+                      ${completed?'✓':index+1}
+                    </div>
+
+                    <strong style="color:${completed?'#16834a':'#777'};">
+                      ${step.toUpperCase()}
+                    </strong>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${currentStep===-1 ? `
+              <p class="message error">
+                Delivery status is currently unavailable. Please contact support.
+              </p>
+            ` : ''}
+
+          </details>
+        `;
+      }).join('')}
+    </div>
   `;
+
+  let activeFilter = 'ongoing';
+
+  const searchInput = $('customer-order-search');
+  const orderCards = Array.from(
+    document.querySelectorAll('.customer-order-card')
+  );
+  const countBox = $('customer-order-count');
+  const emptyBox = $('customer-order-empty');
+
+  function filterCustomerOrders(){
+    const searchTerm = (searchInput.value||'').trim().toLowerCase();
+    let visibleCount = 0;
+
+    orderCards.forEach(card=>{
+      const matchesGroup =
+        card.dataset.orderGroup===activeFilter;
+
+      const matchesSearch =
+        (card.dataset.orderSearch||'').includes(searchTerm);
+
+      const visible = matchesGroup && matchesSearch;
+
+      card.style.display = visible ? '' : 'none';
+
+      if(!visible){
+        card.open = false;
+      }
+
+      if(visible)visibleCount++;
+    });
+
+    countBox.textContent =
+      visibleCount+' order'+(visibleCount===1?'':'s')+' shown';
+
+    emptyBox.style.display = visibleCount ? 'none' : 'block';
+  }
+
+  document.querySelectorAll('[data-order-filter]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      activeFilter = button.dataset.orderFilter;
+
+      document.querySelectorAll('[data-order-filter]').forEach(tab=>{
+        const selected = tab.dataset.orderFilter===activeFilter;
+        tab.classList.toggle('secondary',!selected);
+      });
+
+      filterCustomerOrders();
+    });
+  });
+
+  searchInput.addEventListener('input',filterCustomerOrders);
+
+  filterCustomerOrders();
 }
-
-window.editSellerProduct = async function(id){
-  if(!currentUser||currentProfile?.role!=='seller'){
-    alert('Only approved sellers can edit products.');
-    return;
-  }
-
-  const name = prompt('Enter the new product name:');
-  if(name===null)return;
-
-  const price = prompt('Enter the new price:');
-  if(price===null)return;
-
-  const stock = prompt('Enter the new stock quantity:');
-  if(stock===null)return;
-
-  if(!name.trim()||!Number.isFinite(Number(price))||
-     Number(price)<=0||!Number.isInteger(Number(stock))||
-     Number(stock)<0){
-    alert('Enter a valid name, price and stock quantity.');
-    return;
-  }
-
-  const {error} = await client
-    .from('products')
-    .update({
-      name:name.trim(),
-      price:Number(price),
-      stock:Number(stock)
-    })
-    .eq('id',id)
-    .eq('seller_id',currentUser.id);
-
-  if(error){
-    alert('Update failed: '+error.message);
-    return;
-  }
-
-  alert('Product updated successfully!');
-  await loadProducts();
-  await loadSellerProducts();
-};
-
-window.toggleSellerProduct = async function(id,activate){
-  if(!currentUser||currentProfile?.role!=='seller'){
-    alert('Only approved sellers can manage products.');
-    return;
-  }
-
-  const action = activate ? 'reactivate' : 'deactivate';
-
-  if(!confirm('Are you sure you want to '+action+' this product?'))return;
-
-  const {data,error} = await client
-  .from('products')
-  .update({is_active:activate})
-  .eq('id',id)
-  .eq('seller_id',currentUser.id)
-  .select('id,is_active')
-  .single();
-  if(error || !data){
-  alert('Product status update failed: '+(error?.message || 'No product was updated.'));
-  return;
-}
-
-if(data.is_active !== activate){
-  alert('The database did not save the requested product status.');
-  return;
-}
-
-  alert('Product '+(activate?'reactivated':'deactivated')+' successfully!');
-  await loadProducts();
-  await loadSellerProducts();
-};
-
 async function loadSellerProducts(){
   const box = $('seller-products');
 
