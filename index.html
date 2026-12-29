@@ -2054,7 +2054,9 @@ async function loadSeller(){
     $('seller-tools').classList.toggle('hide',!isSeller);
   $('seller-application-panel').classList.toggle('hide',isSeller);
 
-  if(isSeller) await loadSellerProducts();
+  if(isSeller){
+  await loadSellerProducts();
+  await loadSellerEarnings();
 }
 $('seller-product-form').addEventListener('submit',async e=>{
   e.preventDefault();
