@@ -2669,6 +2669,29 @@ async function loadAdminMonthlyRevenue(){
 
 window.loadAdminMonthlyRevenue = loadAdminMonthlyRevenue;
 
+function toggleRevenueFolder(folderId){
+
+  const folders = [
+    'revenue-reports-folder',
+    'revenue-daily-folder',
+    'revenue-monthly-folder'
+  ];
+
+  folders.forEach(id => {
+    const folder = $(id);
+
+    if(!folder) return;
+
+    folder.style.display =
+      id === folderId &&
+      folder.style.display === 'none'
+        ? 'block'
+        : 'none';
+  });
+}
+
+window.toggleRevenueFolder = toggleRevenueFolder;
+
 })();
 </script>
 
