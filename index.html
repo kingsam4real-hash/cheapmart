@@ -1193,6 +1193,8 @@ async function loadAdminDashboard(){
   $('admin-message').textContent =
     'Welcome, Administrator. Your dashboard is ready.';
   $('admin-message').className = 'message ok';
+
+  await loadAdminCommissionSummary();
 }
   async function loadSellerApplications(){
 
