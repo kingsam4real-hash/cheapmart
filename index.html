@@ -2236,7 +2236,92 @@ loadCart().catch(error=>{
       '</div>';
   }
 })();
+window.editSellerProduct = async function(id) {
+  if (!currentUser) {
+    alert('Please log in first.');
+    return;
+  }
 
+  const { data: product, error } = await client
+    .from('products')
+    .select('id,name,price,stock')
+    .eq('id', id)
+    .eq('seller_id', currentUser.id)
+    .single();
+
+  if (error || !product) {
+    alert('Unable to load product details.');
+    return;
+  }
+
+  const name = prompt('Product name:', product.name);
+  if (name === null) return;
+
+  const price = prompt('Product price:', product.price);
+  if (price === null) return;
+
+  const stock = prompt('Available stock:', product.stock);
+  if (stock === null) return;
+
+  const cleanName = name.trim();
+  const cleanPrice = Number(price);
+  const cleanStock = Number(stock);
+
+  if (!cleanName || !Number.isFinite(cleanPrice) ||
+      cleanPrice <= 0 || !Number.isInteger(cleanStock) ||
+      cleanStock < 0) {
+    alert('Please enter a valid name, price and stock.');
+    return;
+  }
+
+  const { error: updateError } = await client
+    .from('products')
+    .update({
+      name: cleanName,
+      price: cleanPrice,
+      stock: cleanStock
+    })
+    .eq('id', id)
+    .eq('seller_id', currentUser.id);
+
+  if (updateError) {
+    alert('Product update failed: ' + updateError.message);
+    return;
+  }
+
+  alert('Product updated successfully.');
+  await loadSellerProducts();
+  await loadProducts();
+};
+
+window.toggleSellerProduct = async function(id, active) {
+  if (!currentUser) {
+    alert('Please log in first.');
+    return;
+  }
+
+  const action = active ? 'activate' : 'deactivate';
+
+  if (!confirm('Are you sure you want to ' + action + ' this product?')) {
+    return;
+  }
+
+  const { error } = await client
+    .from('products')
+    .update({ is_active: active })
+    .eq('id', id)
+    .eq('seller_id', currentUser.id);
+
+  if (error) {
+    alert('Product status update failed: ' + error.message);
+    return;
+  }
+
+  alert('Product ' + (active ? 'activated' : 'deactivated') + ' successfully.');
+
+  await loadSellerProducts();
+  await loadProducts();
+};
 })();
 </script>
 
