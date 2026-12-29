@@ -538,7 +538,54 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
 
   <p id="admin-commission-message" class="message"></p>
 </div>
+<div id="admin-commission-panel" class="panel" style="margin-top:20px;">
+  <h3>CheapMart Revenue &amp; Commission</h3>
+  <p class="muted">Marketplace financial summary</p>
 
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+
+    <div class="panel">
+      <p class="muted">Product Sales</p>
+      <h3 id="admin-total-sales">₦0.00</h3>
+    </div>
+
+    <div class="panel">
+      <p class="muted">CheapMart Commission (5%)</p>
+      <h3 id="admin-total-commission">₦0.00</h3>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Seller Share (95%)</p>
+      <h3 id="admin-seller-share">₦0.00</h3>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Pending Commission</p>
+      <h3 id="admin-pending-commission">₦0.00</h3>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Earned Commission</p>
+      <h3 id="admin-earned-commission">₦0.00</h3>
+    </div>
+
+    <div class="panel">
+      <p class="muted">Orders with Commission Records</p>
+      <h3 id="admin-commission-orders">0</h3>
+    </div>
+
+  </div>
+
+  <p class="muted" style="font-size:13px;">
+    Commission is calculated on product sales only. Delivery fees are excluded. Figures are before Paystack gateway fees.
+  </p>
+
+  <button class="btn" type="button" onclick="loadAdminCommissionSummary()">
+    Refresh Revenue
+  </button>
+
+  <p id="admin-commission-message" class="message"></p>
+</div>
   <div id="admin-message" class="message"></div>
   <div id="admin-products-list" class="panel hide" style="margin-top:20px;"></div>
   <div id="admin-settings-panel" class="panel hide" style="margin-top:20px;">
