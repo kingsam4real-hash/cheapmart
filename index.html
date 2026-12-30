@@ -841,8 +841,9 @@ let lastToastMessage = '';
 let notificationPanelOpen = false;
 let notificationCache = [];
 let currentPage = 'shop';
-window.openCheapMartAccount = function(){ showPage(!currentUser?'auth':currentProfile?.role==='admin'?'admin':currentProfile?.role==='seller'?'seller':'account'); };
-
+window.openCheapMartAccount = function(){
+  showPage(currentUser ? 'account' : 'auth');
+};
 const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{
   minimumFractionDigits:2,
   maximumFractionDigits:2
