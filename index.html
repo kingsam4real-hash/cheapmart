@@ -1036,7 +1036,7 @@ $('header-search').addEventListener('input',()=>{
 });
 
 function updateAuthNav(){
-  $('auth-nav').textContent = currentUser?'My Dashboard':'Login';
+$('auth-nav').textContent = currentUser?'Account':'Login';
   const accountLabel = $('header-account-label');
   if(accountLabel) accountLabel.textContent = currentUser?'Account':'Login';
 
