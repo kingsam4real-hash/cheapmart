@@ -451,7 +451,7 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   <h2>Sell on CheapMart</h2>
   <div id="seller-access" class="panel"></div>
 
-  <div id="seller-application-panel" class="panel">
+  <div id="seller-application-panel" class="panel hide">
     <h3>Apply to become a seller</h3>
     <form id="seller-application-form">
       <div class="field">
@@ -673,6 +673,10 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
         onclick="loadAdminRevenueReports()">
         Refresh Reports
       </button>
+
+      <div id="admin-revenue-reports" style="margin-top:15px;">
+        <p class="muted">Tap Refresh Reports to load your figures.</p>
+      </div>
     </div>
 
     <button class="btn" type="button"
@@ -814,6 +818,9 @@ const client = window.supabase?.createClient(
 );
 
 if (!client) {
+  console.error('Supabase library did not load from cdn.jsdelivr.net.');
+  const productBox = document.getElementById('products');
+  if(productBox) productBox.innerHTML = '<div class="empty">Unable to load products. Refresh the page.</div>';
   document.body.insertAdjacentHTML(
     'afterbegin',
     '<p style="padding:12px;background:#fee;color:#900">CheapMart could not connect to Supabase. Check your internet connection and configuration.</p>'
@@ -989,31 +996,31 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
   $('confirm-new-password').value = '';
 
 });
-document.querySelectorAll('[data-page]').forEach(b=>{
-  b.addEventListener('click',()=>showPage(b.dataset.page));
+function closeMenu(){
+  $('main-nav').classList.remove('open');
+  const toggle = $('menu-toggle');
+  if(toggle){
+    toggle.setAttribute('aria-expanded','false');
+    toggle.textContent = '☰';
+  }
+}
+
+document.querySelectorAll('[data-page]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    closeMenu();
+    showPage(button.dataset.page);
+  });
 });
 
 $('auth-nav').addEventListener('click',()=>{
-  showPage(!currentUser?'auth':currentProfile?.role==='admin'?'admin':currentProfile?.role==='seller'?'seller':'account');
+  closeMenu();
+  openCheapMartAccount();
 });
 
-const menuToggle = $('menu-toggle');
-if(menuToggle){
-  menuToggle.addEventListener('click',()=>{
-    const nav = $('main-nav');
-    const isOpen = nav.classList.toggle('open');
-    menuToggle.setAttribute('aria-expanded',String(isOpen));
-    menuToggle.textContent = isOpen?'✕':'☰';
-  });
-}
-document.querySelectorAll('#main-nav [data-page]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    $('main-nav').classList.remove('open');
-    if(menuToggle){
-      menuToggle.setAttribute('aria-expanded','false');
-      menuToggle.textContent='☰';
-    }
-  });
+$('menu-toggle')?.addEventListener('click',()=>{
+  const isOpen = $('main-nav').classList.toggle('open');
+  $('menu-toggle').setAttribute('aria-expanded',String(isOpen));
+  $('menu-toggle').textContent = isOpen ? '✕' : '☰';
 });
 $('header-search-form').addEventListener('submit',event=>{
   event.preventDefault();
@@ -1091,6 +1098,7 @@ function populateCategorySelectors(){
 
   const seller = $('product-category');
   if(seller){
+    const chosen = seller.value;
     const activeSubcategories = getActiveMainCategories().flatMap(parent=>
       getActiveSubcategories(parent.id).map(child=>({ ...child, parentName:parent.name }))
     );
@@ -1101,6 +1109,7 @@ function populateCategorySelectors(){
     if(!activeSubcategories.length){
       seller.innerHTML = '<option value="">No active subcategories available</option>';
     }
+    if([...seller.options].some(option=>option.value===chosen)) seller.value = chosen;
   }
 
   const parentSelect = $('admin-category-parent');
@@ -1285,11 +1294,13 @@ async function loadProducts(){
   .select('id,name,description,price,stock,seller_id,image_url,created_at,is_active,category_id')
   .eq('is_active',true)
   .order('created_at',{ascending:false});
+    let timer;
     const timeout = new Promise((_,reject)=>{
-      setTimeout(()=>reject(new Error('Supabase request timed out.')),12000);
+      timer = setTimeout(()=>reject(new Error('Supabase request timed out.')),12000);
     });
 
-    const {data,error} = await Promise.race([request,timeout]);
+    const {data,error} = await Promise.race([request,timeout])
+      .finally(()=>clearTimeout(timer));
 
     if(error)throw error;
 
@@ -1297,6 +1308,7 @@ async function loadProducts(){
     renderProducts();
 
   }catch(error){
+    console.error('Product loading error:',error);
     box.innerHTML =
       '<div class="empty">Product loading error: ' +
       escapeHtml(error.message) +
@@ -1325,7 +1337,7 @@ function renderProducts(){
           src="${escapeHtml(p.image_url||'https://placehold.co/600x400?text=CheapMart')}"
           alt="${escapeHtml(p.name)}"
           loading="lazy"
-          onerror="this.src='https://placehold.co/600x400?text=Product'">
+          onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Product'">
         <div class="pbody">
           <h3>${escapeHtml(p.name)}</h3>
           <div class="price">${money(p.price)}</div>
@@ -1361,8 +1373,12 @@ async function addToCart(productId){
   const existing = cart.find(i=>i.product_id===productId);
 
   if(existing){
-    await changeQuantity(productId,Number(existing.quantity)+1);
-    showCartToast();
+    const stock = Number(existing.product.stock||0);
+    if(Number(existing.quantity)+1 > stock){
+      showToast('No more stock available for this product.','error');
+      return;
+    }
+    if(await changeQuantity(productId,Number(existing.quantity)+1)) showCartToast();
     return;
   }
 
@@ -1373,6 +1389,7 @@ async function addToCart(productId){
   },{onConflict:'customer_id,product_id'});
 
   if(error){
+    console.error('Add to cart error:',error);
     alert('Could not add item: '+error.message);
     return;
   }
@@ -1394,7 +1411,7 @@ async function loadCart(){
     .eq('customer_id',currentUser.id);
 
   if(error){
-    console.error(error);
+    console.error('Cart loading error:',error);
     return;
   }
 
@@ -1412,11 +1429,15 @@ async function loadCart(){
 function updateCartCount(){
   const headerCount = $('header-cart-count');
   if(headerCount) headerCount.textContent = String(cart.reduce((sum,item)=>sum+Number(item.quantity||0),0));
-  $('cart-count').textContent =
-    cart.reduce((n,i)=>n+Number(i.quantity),0);
 }
 
 async function changeQuantity(productId,quantity){
+  if(!currentUser){
+    showPage('auth');
+    return false;
+  }
+  quantity = Math.floor(Number(quantity) || 0);
+
   if(quantity<=0){
     const {error} = await client
       .from('cart_items')
@@ -1425,8 +1446,9 @@ async function changeQuantity(productId,quantity){
       .eq('product_id',productId);
 
     if(error){
+      console.error('Cart remove error:',error);
       alert(error.message);
-      return;
+      return false;
     }
 
   }else{
@@ -1437,8 +1459,9 @@ async function changeQuantity(productId,quantity){
       .eq('product_id',productId);
 
     if(error){
+      console.error('Cart update error:',error);
       alert(error.message);
-      return;
+      return false;
     }
   }
 
@@ -1446,6 +1469,7 @@ async function changeQuantity(productId,quantity){
   showToast(quantity<=0 ? 'Item removed from cart.' : 'Cart quantity updated.');
   renderCart();
   renderCheckoutSummary();
+  return true;
 }
 
 function subtotal(){
@@ -1621,6 +1645,13 @@ $('checkout-form').addEventListener('submit',async e=>{
   }
 });
 
+// Re-enable the pay button if the user presses Back from the payment page.
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted) return;
+  $('pay-button').disabled = false;
+  $('pay-button').textContent = 'Proceed to secure payment';
+});
+
 $('signup-form').addEventListener('submit',async e=>{
   e.preventDefault();
 
@@ -1696,18 +1727,21 @@ async function loadProfile(){
     return;
   }
 
+  const userId = currentUser.id;
   const {data,error} = await client
     .from('profiles')
     .select('id,full_name,phone,role')
-    .eq('id',currentUser.id)
+    .eq('id',userId)
     .maybeSingle();
 
+  if(currentUser?.id !== userId) return;
+
   if(error){
-    console.warn('Profile lookup:',error.message);
-    currentProfile = null;
-  }else{
-    currentProfile = data;
+    console.error('Profile loading error:',error);
+    if(currentProfile?.id !== userId) currentProfile = null;
+    return;
   }
+  currentProfile = data;
 }
 async function loadAdminDashboard(){
 
@@ -2185,6 +2219,8 @@ function openLogoutConfirmation(){
   $('logout-confirm-modal')?.classList.add('open');
   $('cancel-logout')?.focus();
 }
+window.openLogoutConfirmation = openLogoutConfirmation;
+
 function closeLogoutConfirmation(){
   $('logout-confirm-modal')?.classList.remove('open');
 }
@@ -2399,7 +2435,7 @@ async function loadAccount(){
             style="margin:12px 0;padding:14px;">
 
             <summary style="cursor:pointer;font-weight:700;">
-              <span>Order #${escapeHtml(o.id.slice(0,8))}</span>
+              <span>Order #${escapeHtml(String(o.id).slice(0,8))}</span>
               <span class="pill" style="margin-left:6px;">
                 ${escapeHtml(status)}
               </span>
@@ -2695,35 +2731,68 @@ async function loadSellerEarnings(){
 }
 
 async function loadSeller(){
+  const access = $('seller-access');
+  const tools = $('seller-tools');
+  const application = $('seller-application-panel');
+  const heading = document.querySelector('#page-seller h2');
+
+  // Hide role-specific content until the role is confirmed.
+  tools.classList.add('hide');
+  application.classList.add('hide');
+  if(heading) heading.textContent = 'Sell on CheapMart';
+
   if(!currentUser){
-    $('seller-access').innerHTML =
+    access.innerHTML =
       'Please <button class="btn" type="button" onclick="showPage(\'auth\')">log in</button> to sell on CheapMart.';
-    $('seller-tools').classList.add('hide');
-    $('seller-application-panel').classList.add('hide');
     return;
   }
 
+  const userId = currentUser.id;
+  access.innerHTML = '<p class="muted">Checking your account...</p>';
   await loadProfile();
 
-  const isSeller = currentProfile?.role==='seller';
-  const sellerHeading = document.querySelector('#page-seller h2');
-  if(sellerHeading) sellerHeading.textContent = isSeller ? 'Sellers Dashboard' : 'Sell on CheapMart';
-  const sellerName = escapeHtml(currentProfile?.full_name || 'Seller');
+  // The user may have logged out or switched accounts while we waited.
+  if(currentUser?.id !== userId) return;
 
-    $('seller-access').innerHTML = isSeller
-    ? '<span class="pill">Approved seller</span><p>Welcome back, <strong>' + sellerName + '</strong>. You can upload products and manage delivery fees below.</p><button type="button" onclick="openLogoutConfirmation()" style="margin:8px 0 14px;padding:10px 18px;border:1px solid #dc2626;border-radius:8px;background:#fff;color:#b91c1c;font-weight:700;cursor:pointer;">Log out</button>' seller</span><p>Welcome back, <strong>' + sellerName + '</strong>. You can upload products and manage delivery fees below.</p><button type="button" onclick="openLogoutConfirmation()" style="margin:8px 0 14px;padding:10px 18px;border:1px solid #dc2626;border-radius:8px;background:#fff;color:#b91c1c;font-weight:700;cursor:pointer;">Log out</button>'
-    : '<span class="pill">Customer account</span><p>Submit a seller application. Upload tools become available after your account is approved.</p>';
+  if(!currentProfile){
+    access.innerHTML =
+      '<p class="message error">We could not load your account. Check your connection and try again.</p>' +
+      '<button class="btn" type="button" onclick="showPage(\'seller\')">Try again</button>';
+    return;
+  }
 
-    $('seller-tools').classList.toggle('hide',!isSeller);
-  $('seller-application-panel').classList.toggle('hide',isSeller);
+  const role = currentProfile.role;
+  const name = escapeHtml(currentProfile.full_name || 'Seller');
+  const logoutButton = '<button class="btn danger" type="button" onclick="openLogoutConfirmation()">Log out</button>';
 
-  if(isSeller){
-  await loadCategories();
+  if(role === 'admin'){
+    access.innerHTML =
+      '<span class="pill">Administrator</span><p>You are signed in as an administrator. Use the Admin Dashboard to manage sellers.</p>' +
+      '<button class="btn" type="button" onclick="showPage(\'admin\')">Open Admin Dashboard</button> ' + logoutButton;
+    return;
+  }
+
+  if(role !== 'seller'){
+    access.innerHTML =
+      '<span class="pill">Customer account</span><p>Submit a seller application. Upload tools become available after your account is approved.</p>';
+    application.classList.remove('hide');
+    return;
+  }
+
+  if(heading) heading.textContent = 'Sellers Dashboard';
+  access.innerHTML =
+    '<span class="pill">Approved seller</span><p>Welcome back, <strong>' + name +
+    '</strong>. You can upload products and manage delivery fees below.</p>' + logoutButton;
+  tools.classList.remove('hide');
+
+  try{
+    await loadCategories();
+  }catch(error){
+    console.error('Seller categories loading error:',error);
+    message('upload-message','Unable to load categories: ' + error.message);
+  }
   await loadSellerProducts();
   await loadSellerEarnings();
-}
-
-// Close loadSeller() before registering form handlers.
 }
 
 $('product-category').addEventListener('change',()=>{
@@ -2731,6 +2800,7 @@ $('product-category').addEventListener('change',()=>{
 });
 
 $('seller-product-form').addEventListener('submit',async e=>{
+  e.preventDefault();
 
   if(!currentUser||currentProfile?.role!=='seller'){
     message('upload-message','Only approved sellers can upload products.');
@@ -2848,47 +2918,75 @@ $('seller-delivery-form').addEventListener('submit',async e=>{
   $('seller-delivery-fee').value = '';
 });
 
+// Removes one account's private data from the page before another uses it.
+function clearPrivateViews(){
+  cart = [];
+  updateCartCount();
+  $('seller-products').innerHTML = '<p class="muted">Your products will appear here.</p>';
+  $('seller-earnings-history').innerHTML = '';
+  $('seller-earnings-message').textContent = 'Your earnings will appear here.';
+  ['total-sales','total-earnings','pending-earnings','available-earnings']
+    .forEach(id=>{ $('seller-'+id).textContent = '₦0'; });
+  $('my-orders').textContent = 'Sign in to view your orders.';
+  $('account-status').innerHTML = '';
+  $('admin-orders-list').innerHTML = '<h3>Customer Orders</h3><p class="muted">Tap Manage Orders to load customer orders.</p>';
+  $('admin-sellers-list').innerHTML = '<h3>Seller Applications</h3><p class="muted">Tap Manage Sellers to load applications.</p>';
+}
+
+let lastAuthUserId = null;
+
 client.auth.onAuthStateChange((event,session)=>{
+  // setTimeout avoids a Supabase deadlock when calling it inside this callback.
   setTimeout(async()=>{
-    currentUser = session?.user||null;
+    try{
+      currentUser = session?.user||null;
+      const userId = currentUser?.id || null;
+      const userChanged = userId !== lastAuthUserId;
+      lastAuthUserId = userId;
 
-    await loadCart();
+      if(!currentUser) currentProfile = null;
+      else await loadProfile();
 
-    if(currentUser){
-      await loadProfile();
-    }else{
-      currentProfile = null;
-    }
-
-    updateAuthNav();
-
-    if(event === 'PASSWORD_RECOVERY'){
-      showPage('auth');
-
-      $('page-auth').querySelector('.two').classList.add('hide');
-      $('forgot-password-panel').classList.add('hide');
-      $('new-password-panel').classList.remove('hide');
-    }
-
-    if(event === 'SIGNED_OUT'){
-      // After logout, return visitors to the public home/shop page.
-      closeLogoutConfirmation();
-      notificationCache=[];
-      $('notification-panel')?.classList.add('hide');
-      notificationPanelOpen=false;
-      showPage('shop');
-
-      $('page-auth').querySelector('.two').classList.remove('hide');
-      $('forgot-password-panel').classList.add('hide');
-      $('new-password-panel').classList.add('hide');
-      showToast('You have been logged out.');
-    } else if(session && (event==='SIGNED_IN' || event==='TOKEN_REFRESHED' || event==='INITIAL_SESSION')) {
       updateAuthNav();
-      await loadNotifications();
-    }
+      await loadCart();
 
+      if(event === 'PASSWORD_RECOVERY'){
+        showPage('auth');
+        $('page-auth').querySelector('.two').classList.add('hide');
+        $('forgot-password-panel').classList.add('hide');
+        $('new-password-panel').classList.remove('hide');
+        return;
+      }
+
+      if(event === 'SIGNED_OUT'){
+        closeLogoutConfirmation();
+        clearPrivateViews();
+        notificationCache=[];
+        $('notification-panel')?.classList.add('hide');
+        notificationPanelOpen=false;
+        await loadNotifications();
+        $('page-auth').querySelector('.two').classList.remove('hide');
+        $('forgot-password-panel').classList.add('hide');
+        $('new-password-panel').classList.add('hide');
+        showPage('shop');
+        showToast('You have been logged out.');
+        return;
+      }
+
+      if(currentUser){
+        // Redraw a private page that was opened before the session was ready.
+        if(userChanged && ['cart','checkout','account','seller','admin'].includes(currentPage)){
+          showPage(currentPage);
+        }else{
+          await loadNotifications();
+        }
+      }
+    }catch(error){
+      console.error('Auth state handling error:',error);
+    }
   },0);
 });
+
 (async()=>{
   try{
     $('products').innerHTML = '<div class="empty">CheapMart startup is running...</div>';
@@ -2906,7 +3004,12 @@ client.auth.onAuthStateChange((event,session)=>{
 
     updateAuthNav();
 
-await loadCategories();
+// A category failure must not stop products from loading.
+try{
+  await loadCategories();
+}catch(error){
+  console.error('Category loading error:',error);
+}
 await loadProducts();
 
 loadCart().catch(error=>{
@@ -3035,22 +3138,22 @@ window.toggleSellerProduct = async function(id, active) {
     );
 
   $('admin-total-sales').textContent =
-    money(data.total_sales);
+    money(data?.total_sales);
 
   $('admin-total-commission').textContent =
-    money(data.total_commission);
+    money(data?.total_commission);
 
   $('admin-seller-share').textContent =
-    money(data.seller_share);
+    money(data?.seller_share);
 
   $('admin-pending-commission').textContent =
-    money(data.pending_commission);
+    money(data?.pending_commission);
 
   $('admin-earned-commission').textContent =
-    money(data.earned_commission);
+    money(data?.earned_commission);
 
   $('admin-commission-orders').textContent =
-    Number(data.order_count || 0).toLocaleString();
+    Number(data?.order_count || 0).toLocaleString();
 
   message.textContent =
     'Revenue figures updated successfully.';
@@ -3078,18 +3181,18 @@ window.loadAdminCommissionSummary =
   }
 
   const periods = [
-    ['Today', data.today],
-    ['This Week', data.this_week],
-    ['This Month', data.this_month],
-    ['All Time', data.all_time]
+    ['Today', data?.today],
+    ['This Week', data?.this_week],
+    ['This Month', data?.this_month],
+    ['All Time', data?.all_time]
   ];
 
   box.innerHTML = periods.map(([name, report]) => `
     <div class="panel" style="margin-top:12px;">
       <h4>${name}</h4>
-      <p>Product Sales: <strong>${money(report.sales)}</strong></p>
-      <p>CheapMart Commission: <strong>${money(report.commission)}</strong></p>
-      <p>Orders: <strong>${Number(report.orders || 0).toLocaleString()}</strong></p>
+      <p>Product Sales: <strong>${money(report?.sales)}</strong></p>
+      <p>CheapMart Commission: <strong>${money(report?.commission)}</strong></p>
+      <p>Orders: <strong>${Number(report?.orders || 0).toLocaleString()}</strong></p>
     </div>
   `).join('');
 }
