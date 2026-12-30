@@ -2551,10 +2551,28 @@ async function loadAccount(){
             </div>
 
             ${currentStep===-1 ? `
-              <p class="message error">
-                Delivery status is currently unavailable. Please contact support.
-              </p>
-            ` : ''}
+  <p class="message error">
+    Delivery status is currently unavailable. Please contact support.
+  </p>
+` : ''}
+
+${deliveryStatus==='shipped' ? `
+  <button
+    type="button"
+    class="btn"
+    data-confirm-delivery="${escapeHtml(o.id)}"
+    style="margin-top:12px;">
+    Confirm Delivery
+  </button>
+  <p class="muted">Tap only after you have received this order.</p>
+` : deliveryStatus==='delivered' ? `
+  <p class="message ok">Delivery confirmed. Thank you!</p>
+  ${o.delivered_at ? `
+    <p class="muted">
+      Confirmed: ${new Date(o.delivered_at).toLocaleString()}
+    </p>
+  ` : ''}
+` : ''}
 
           </details>
         `;
