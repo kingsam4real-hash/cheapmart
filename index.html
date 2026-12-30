@@ -263,6 +263,12 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
     <input id="search" placeholder="Search products..." aria-label="Search products">
     <button class="btn secondary" id="refresh-products" type="button">Refresh</button>
   </div>
+  <div class="field" style="margin:10px 0;">
+    <label for="shop-category-filter">Browse by category</label>
+    <select id="shop-category-filter">
+      <option value="">All categories</option>
+    </select>
+  </div>
   <div id="product-message" class="message"></div>
   <div id="products" class="grid">
     <div class="empty">Loading products...</div>
@@ -460,6 +466,12 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
           </div>
         </div>
         <div class="field">
+          <label for="product-category">Product category</label>
+          <select id="product-category" required>
+            <option value="">Loading categories...</option>
+          </select>
+        </div>
+        <div class="field">
           <label>Product image (max 5MB)</label>
           <input id="product-image" type="file" accept="image/*" required>
         </div>
@@ -549,6 +561,11 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
       <h3>Products</h3>
       <p class="muted">Monitor products listed on CheapMart.</p>
       <button class="btn" type="button" id="manage-products-btn">Manage Products</button>
+    </div>
+    <div class="panel admin-menu-card">
+      <h3>Categories</h3>
+      <p class="muted">Manage main categories and subcategories.</p>
+      <button class="btn" type="button" id="manage-categories-btn">Manage Categories</button>
     </div>
     <div class="panel admin-menu-card">
       <h3>Marketplace Settings</h3>
@@ -674,6 +691,32 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
 
 <div id="admin-message" class="message"></div>
 
+  <div id="admin-categories-panel" class="panel hide" style="margin-top:20px;">
+    <h3>Category Management</h3>
+    <p class="muted">Create and manage the categories customers use to browse products and sellers use when listing products.</p>
+    <form id="admin-category-form">
+      <div class="field">
+        <label for="admin-category-name">Category name</label>
+        <input id="admin-category-name" maxlength="80" required placeholder="Enter category or subcategory name">
+      </div>
+      <div class="field">
+        <label for="admin-category-parent">Parent category</label>
+        <select id="admin-category-parent">
+          <option value="">Main category (no parent)</option>
+        </select>
+        <small class="muted">Choose a main category to create a subcategory. Leave this blank to create a main category.</small>
+      </div>
+      <div class="field">
+        <label for="admin-category-order">Display order</label>
+        <input id="admin-category-order" type="number" min="0" step="1" value="0">
+      </div>
+      <button class="btn" id="admin-category-submit" type="submit">Add category</button>
+      <div id="admin-category-message" class="message"></div>
+    </form>
+    <div id="admin-category-list" style="margin-top:18px;">
+      <p class="muted">Loading categories...</p>
+    </div>
+  </div>
   <div id="admin-products-list" class="panel hide" style="margin-top:20px;"></div>
   <div id="admin-settings-panel" class="panel hide" style="margin-top:20px;">
     <h3>Marketplace Settings</h3>
@@ -745,7 +788,9 @@ window.cheapmartSupabase = client;
 let currentUser = null;
 let currentProfile = null;
 let products = [];
+let categories = [];
 let cart = [];
+let selectedShopCategory = '';
 let cartToastTimer = null;
 
 const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{
@@ -943,6 +988,227 @@ function updateAuthNav(){
   }
 }
 
+
+async function loadCategories(){
+  const {data,error} = await client
+    .from('categories')
+    .select('id,name,parent_id,is_active,sort_order')
+    .order('sort_order',{ascending:true})
+    .order('name',{ascending:true});
+
+  if(error) throw error;
+  categories = data || [];
+  populateCategorySelectors();
+}
+
+function getActiveMainCategories(){
+  return categories.filter(c=>c.is_active && !c.parent_id);
+}
+
+function getActiveSubcategories(parentId){
+  const parent = categories.find(c=>c.id===parentId);
+  if(!parent || !parent.is_active) return [];
+  return categories.filter(c=>c.is_active && c.parent_id===parentId);
+}
+
+function populateCategorySelectors(){
+  const shop = $('shop-category-filter');
+  if(shop){
+    const current = shop.value || selectedShopCategory;
+    shop.innerHTML = '<option value="">All categories</option>' +
+      getActiveMainCategories().map(parent=>
+        `<optgroup label="${escapeHtml(parent.name)}">` +
+        `<option value="${escapeHtml(parent.id)}">${escapeHtml(parent.name)} (all)</option>` +
+        getActiveSubcategories(parent.id).map(child=>
+          `<option value="${escapeHtml(child.id)}">${escapeHtml(child.name)}</option>`
+        ).join('') +
+        '</optgroup>'
+      ).join('');
+    if([...shop.options].some(option=>option.value===current)) shop.value=current;
+  }
+
+  const seller = $('product-category');
+  if(seller){
+    const activeSubcategories = getActiveMainCategories().flatMap(parent=>
+      getActiveSubcategories(parent.id).map(child=>({ ...child, parentName:parent.name }))
+    );
+    seller.innerHTML = '<option value="">Select a subcategory</option>' +
+      activeSubcategories.map(child=>
+        `<option value="${escapeHtml(child.id)}">${escapeHtml(child.parentName)} — ${escapeHtml(child.name)}</option>`
+      ).join('');
+    if(!activeSubcategories.length){
+      seller.innerHTML = '<option value="">No active subcategories available</option>';
+    }
+  }
+
+  const parentSelect = $('admin-category-parent');
+  if(parentSelect){
+    const currentParent = parentSelect.value;
+    parentSelect.innerHTML = '<option value="">Main category (no parent)</option>' +
+      categories.filter(c=>!c.parent_id).map(parent=>
+        `<option value="${escapeHtml(parent.id)}">${escapeHtml(parent.name)}${parent.is_active?'':' (inactive)'}</option>`
+      ).join('');
+    if([...parentSelect.options].some(option=>option.value===currentParent)){
+      parentSelect.value=currentParent;
+    }
+  }
+}
+
+function getCategoryName(categoryId){
+  const category = categories.find(c=>c.id===categoryId);
+  if(!category) return '';
+  if(category.parent_id){
+    const parent = categories.find(c=>c.id===category.parent_id);
+    return parent ? `${parent.name} · ${category.name}` : category.name;
+  }
+  return category.name;
+}
+
+function renderAdminCategories(){
+  const box = $('admin-category-list');
+  if(!box) return;
+
+  const parents = categories.filter(c=>!c.parent_id);
+  box.innerHTML = parents.length ? parents.map(parent=>{
+    const children = categories.filter(c=>c.parent_id===parent.id);
+    return `
+      <details class="panel" style="margin:10px 0;padding:12px;" ${parent.is_active?'':'open'}>
+        <summary style="cursor:pointer;font-weight:800;">
+          ${escapeHtml(parent.name)}
+          <span class="pill">${parent.is_active?'Active':'Inactive'}</span>
+          <small class="muted">(${children.length} subcategories)</small>
+        </summary>
+        <div style="margin-top:12px;">
+          <div class="two" style="align-items:end;">
+            <div class="field">
+              <label>Main category name</label>
+              <input id="category-name-${escapeHtml(parent.id)}" value="${escapeHtml(parent.name)}" maxlength="80">
+            </div>
+            <div class="field">
+              <label>Display order</label>
+              <input id="category-order-${escapeHtml(parent.id)}" type="number" min="0" value="${Number(parent.sort_order||0)}">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" type="button" onclick="saveCheapMartCategory('${escapeHtml(parent.id)}')">Save main category</button>
+            <button class="btn ${parent.is_active?'secondary':''}" type="button" onclick="toggleCheapMartCategory('${escapeHtml(parent.id)}',${!parent.is_active})">${parent.is_active?'Deactivate':'Activate'} main</button>
+          </div>
+          ${children.map(child=>`
+            <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px;">
+              <div class="two" style="align-items:end;">
+                <div class="field">
+                  <label>Subcategory</label>
+                  <input id="category-name-${escapeHtml(child.id)}" value="${escapeHtml(child.name)}" maxlength="80">
+                </div>
+                <div class="field">
+                  <label>Display order</label>
+                  <input id="category-order-${escapeHtml(child.id)}" type="number" min="0" value="${Number(child.sort_order||0)}">
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn secondary" type="button" onclick="saveCheapMartCategory('${escapeHtml(child.id)}')">Save subcategory</button>
+                <button class="btn ${child.is_active?'secondary':''}" type="button" onclick="toggleCheapMartCategory('${escapeHtml(child.id)}',${!child.is_active})">${child.is_active?'Deactivate':'Activate'}</button>
+                <span class="pill">${child.is_active?'Active':'Inactive'}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </details>`;
+  }).join('') : '<p>No categories found.</p>';
+
+  box.querySelectorAll('details').forEach(details=>{
+    details.addEventListener('toggle',()=>{
+      if(details.open){
+        box.querySelectorAll('details').forEach(other=>{
+          if(other!==details) other.open=false;
+        });
+      }
+    });
+  });
+}
+
+async function refreshCategoryData(){
+  await loadCategories();
+  renderAdminCategories();
+}
+
+async function loadAdminCategories(){
+  const panel = $('admin-categories-panel');
+  panel.classList.remove('hide');
+  if(!currentUser || currentProfile?.role!=='admin'){
+    $('admin-category-list').innerHTML='<p class="message error">Administrator access required.</p>';
+    return;
+  }
+  $('admin-category-list').innerHTML='<p class="muted">Loading categories...</p>';
+  try{
+    await refreshCategoryData();
+  }catch(error){
+    $('admin-category-list').innerHTML='<p class="message error">'+escapeHtml(error.message)+'</p>';
+  }
+}
+
+window.saveCheapMartCategory = async function(id){
+  if(!currentUser || currentProfile?.role!=='admin') return alert('Administrator access required.');
+  const name = $('category-name-'+id)?.value.trim();
+  const order = Number($('category-order-'+id)?.value||0);
+  if(!name) return alert('Enter a category name.');
+  const {error} = await client.rpc('admin_update_category',{
+    p_category_id:id,p_name:name,p_sort_order:order
+  });
+  if(error) return alert('Could not update category: '+error.message);
+  await refreshCategoryData();
+  message('admin-category-message','Category updated successfully.',true);
+};
+
+window.toggleCheapMartCategory = async function(id,active){
+  if(!currentUser || currentProfile?.role!=='admin') return alert('Administrator access required.');
+  const warning = active
+    ? 'Activate this category?'
+    : 'Deactivate this category? Its products will remain in the database but will no longer be selectable by sellers or shown in category browsing.';
+  if(!confirm(warning)) return;
+  const {error} = await client.rpc('admin_set_category_active',{
+    p_category_id:id,p_is_active:active
+  });
+  if(error) return alert('Could not change category status: '+error.message);
+  await refreshCategoryData();
+  await loadProducts();
+  message('admin-category-message','Category status updated.',true);
+};
+
+$('admin-category-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser || currentProfile?.role!=='admin'){
+    message('admin-category-message','Administrator access required.');
+    return;
+  }
+  const name=$('admin-category-name').value.trim();
+  const parent=$('admin-category-parent').value || null;
+  const order=Number($('admin-category-order').value||0);
+  const button=$('admin-category-submit');
+  button.disabled=true;
+  try{
+    const {error}=await client.rpc('admin_create_category',{
+      p_name:name,p_parent_id:parent,p_sort_order:order
+    });
+    if(error) throw error;
+    $('admin-category-form').reset();
+    $('admin-category-order').value='0';
+    await refreshCategoryData();
+    message('admin-category-message','Category created successfully.',true);
+  }catch(error){
+    message('admin-category-message','Could not create category: '+error.message);
+  }finally{
+    button.disabled=false;
+  }
+});
+
+$('manage-categories-btn').addEventListener('click',loadAdminCategories);
+
+$('shop-category-filter').addEventListener('change',e=>{
+  selectedShopCategory=e.target.value;
+  renderProducts();
+});
+
 async function loadProducts(){
   const box = $('products');
   box.innerHTML = '<div class="empty">Loading products...</div>';
@@ -950,7 +1216,7 @@ async function loadProducts(){
   try{
     const request = client
   .from('products')
-  .select('id,name,description,price,stock,seller_id,image_url,created_at,is_active')
+  .select('id,name,description,price,stock,seller_id,image_url,created_at,is_active,category_id')
   .eq('is_active',true)
   .order('created_at',{ascending:false});
     const timeout = new Promise((_,reject)=>{
@@ -975,9 +1241,16 @@ async function loadProducts(){
 function renderProducts(){
   const term = ($('search').value||'').trim().toLowerCase();
 
-  const shown = products.filter(p=>
-    `${p.name||''} ${p.description||''}`.toLowerCase().includes(term)
-  );
+  const shown = products.filter(p=>{
+    const matchesText = `${p.name||''} ${p.description||''}`.toLowerCase().includes(term);
+    if(!matchesText) return false;
+    if(!selectedShopCategory) return true;
+    const selected = categories.find(c=>c.id===selectedShopCategory);
+    if(!selected) return true;
+    return selected.parent_id
+      ? p.category_id===selected.id
+      : p.category_id===selected.id || categories.some(c=>c.parent_id===selected.id && c.id===p.category_id);
+  });
 
   $('products').innerHTML = shown.length
     ? shown.map(p=>`
@@ -990,7 +1263,7 @@ function renderProducts(){
         <div class="pbody">
           <h3>${escapeHtml(p.name)}</h3>
           <div class="price">${money(p.price)}</div>
-          <p class="muted">${escapeHtml(p.description||'')}</p>
+          <p class="muted">${escapeHtml(getCategoryName(p.category_id)||'')}${p.description?' · '+escapeHtml(p.description):''}</p>
           <span class="muted">${Number(p.stock||0)} in stock</span>
           <button
             class="btn"
@@ -2276,6 +2549,7 @@ async function loadSeller(){
   $('seller-application-panel').classList.toggle('hide',isSeller);
 
   if(isSeller){
+  await loadCategories();
   await loadSellerProducts();
   await loadSellerEarnings();
 }
@@ -2292,6 +2566,10 @@ $('seller-product-form').addEventListener('submit',async e=>{
 
   const button = $('upload-button');
   const file = $('product-image').files[0];
+  if(!$('product-category').value){
+    message('upload-message','Please select a product subcategory.');
+    return;
+  }
 
   if(!file){
     message('upload-message','Choose a product image.');
@@ -2339,6 +2617,7 @@ $('seller-product-form').addEventListener('submit',async e=>{
       description:$('product-description').value.trim(),
       price:Number($('product-price').value),
       stock:Number($('product-stock').value),
+      category_id:$('product-category').value,
       seller_id:currentUser.id,
       image_url:urlData.publicUrl
     });
@@ -2443,6 +2722,7 @@ client.auth.onAuthStateChange((event,session)=>{
 
     updateAuthNav();
 
+await loadCategories();
 await loadProducts();
 
 loadCart().catch(error=>{
