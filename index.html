@@ -70,27 +70,44 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
 
 #cart-toast{
   position:fixed;
-  bottom:25px;
+  bottom:24px;
   left:50%;
-  transform:translateX(-50%) translateY(20px);
+  transform:translateX(-50%) translateY(16px);
   background:#16834a;
-  color:white;
-  padding:12px 20px;
-  border-radius:25px;
+  color:#fff;
+  padding:11px 18px;
+  border-radius:24px;
   font-size:14px;
-  font-weight:700;
-  box-shadow:0 4px 15px #0003;
+  font-weight:750;
+  line-height:1.35;
+  text-align:center;
+  max-width:calc(100vw - 32px);
+  white-space:normal;
+  box-shadow:0 5px 18px #0003;
   opacity:0;
   visibility:hidden;
-  transition:.25s ease;
-  z-index:9999;
-  white-space:nowrap;
+  transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
+  z-index:99999;
+  pointer-events:none;
 }
 #cart-toast.show{
   opacity:1;
   visibility:visible;
   transform:translateX(-50%) translateY(0);
 }
+#cart-toast.error-toast{background:#b42318}
+#header-notifications{position:relative}
+#notification-count{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--lime);color:var(--dark);font-size:11px;align-items:center;justify-content:center}
+#notification-panel{position:fixed;right:4%;top:125px;width:min(390px,92vw);max-height:70vh;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0003;padding:14px;z-index:100001}
+.notification-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:12px 7px;color:var(--ink);border-radius:8px}
+.notification-item.unread{background:#f0f8f2}
+.notification-item:last-child{border-bottom:0}
+.notification-item strong{display:block;margin-bottom:3px}
+.notification-item small{color:var(--muted)}
+#logout-confirm-modal{position:fixed;inset:0;background:#10271999;display:none;align-items:center;justify-content:center;padding:18px;z-index:100002}
+#logout-confirm-modal.open{display:flex}
+.logout-dialog{width:min(420px,100%);background:#fff;border-radius:16px;padding:22px;box-shadow:0 15px 45px #0004}
+.logout-dialog h3{margin:0 0 8px}.logout-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
 
 @media(max-width:700px){
   .hero{grid-template-columns:1fr;padding:30px 5%}
@@ -180,6 +197,7 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   .top-row{grid-template-columns:1fr auto 1fr;gap:4px}
   .top-actions{gap:5px}
   .header-action{padding:6px 8px;gap:4px;flex-direction:column;min-width:54px}
+  #header-notifications{min-width:54px}
   .header-action span{font-size:17px}
   .header-action small{font-size:10px}
   .brand{font-size:21px;gap:6px}
@@ -211,11 +229,14 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
 <header class="top">
   <div class="top-row">
     <div class="top-actions">
-      <button class="header-action" type="button" id="header-account" aria-label="Open account" onclick="showPage(currentUser?'account':'auth')">
+      <button class="header-action" type="button" id="header-account" aria-label="Open account" onclick="openCheapMartAccount()">
         <span aria-hidden="true">♙</span><small id="header-account-label">Login</small>
       </button>
       <button class="header-action" type="button" id="header-cart" aria-label="Open cart" onclick="showPage('cart')">
         <span aria-hidden="true">🛒</span><small>Cart <b id="header-cart-count">0</b></small>
+      </button>
+      <button class="header-action" type="button" id="header-notifications" aria-label="Notifications" title="Notifications">
+        <span aria-hidden="true">🔔</span><small>Alerts <b id="notification-count">0</b></small>
       </button>
     </div>
 
@@ -244,6 +265,13 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
     <button type="submit" aria-label="Search">Search</button>
   </form>
 </header>
+<div id="notification-panel" class="hide" aria-label="Notifications" aria-live="polite">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+    <strong>Notifications</strong>
+    <button type="button" class="btn secondary" id="refresh-notifications" style="padding:6px 9px;">Refresh</button>
+  </div>
+  <div id="notification-list"><p class="muted">Sign in to view notifications.</p></div>
+</div>
 
 <section class="hero">
   <div>
@@ -741,6 +769,16 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   <span class="small">Payments are processed securely through our payment provider.</span>
 </footer>
 
+<div id="logout-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-dialog-title">
+  <div class="logout-dialog">
+    <h3 id="logout-dialog-title">Log out of CheapMart?</h3>
+    <p class="muted">Are you sure you want to log out of your account?</p>
+    <div class="logout-actions">
+      <button type="button" class="btn secondary" id="cancel-logout">Stay signed in</button>
+      <button type="button" class="btn danger" id="confirm-logout">Log out</button>
+    </div>
+  </div>
+</div>
 <div id="cart-toast" role="status" aria-live="polite">✓ Added to cart!</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -792,6 +830,11 @@ let categories = [];
 let cart = [];
 let selectedShopCategory = '';
 let cartToastTimer = null;
+let lastToastMessage = '';
+let notificationPanelOpen = false;
+let notificationCache = [];
+let currentPage = 'shop';
+window.openCheapMartAccount = function(){ showPage(!currentUser?'auth':currentProfile?.role==='admin'?'admin':currentProfile?.role==='seller'?'seller':'account'); };
 
 const money = n => '₦' + Number(n || 0).toLocaleString('en-NG',{
   minimumFractionDigits:2,
@@ -814,17 +857,23 @@ function message(id,text,ok=false){
   }
 }
 
-function showCartToast(){
+function showToast(text='✓ Done successfully!', type='success'){
   const toast = $('cart-toast');
   if(!toast)return;
 
+  const success = type !== 'error';
+  toast.textContent = (success ? '✓ ' : '⚠ ') + text;
+  toast.classList.toggle('error-toast',!success);
   toast.classList.add('show');
 
   clearTimeout(cartToastTimer);
-
   cartToastTimer = setTimeout(()=>{
     toast.classList.remove('show');
   },2000);
+}
+
+function showCartToast(){
+  showToast('Added to cart!');
 }
 
 function fillStates(id){
@@ -839,23 +888,26 @@ fillStates('checkout-state');
 fillStates('seller-delivery-state');
 
 window.showPage = function(page){
-
-  if(page==='admin' && currentProfile?.role!=='admin'){
-    alert('Access denied. Administrators only.');
-    page = 'shop';
+  if(page==='admin' && (!currentUser || currentProfile?.role!=='admin')){
+    showToast('Administrator access required.','error');
+    page = currentUser ? 'shop' : 'auth';
+  }
+  if(page==='account' && !currentUser){
+    showToast('Please log in to view your account.','error');
+    page = 'auth';
   }
 
   document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));
-
   const target = $('page-'+page);
   if(target)target.classList.remove('hide');
+  currentPage = page;
 
   if(page==='cart')renderCart();
   if(page==='account')loadAccount();
   if(page==='seller')loadSeller();
   if(page==='checkout')renderCheckoutSummary();
   if(page==='admin')loadAdminDashboard();
-
+  if(currentUser)loadNotifications();
   window.scrollTo({top:0,behavior:'smooth'});
 };
 $('manage-sellers-btn')?.addEventListener('click',()=>{
@@ -899,6 +951,7 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
 
   message.textContent = 'Password reset link sent. Check your email.';
   message.className = 'message ok';
+  showToast('Password reset link sent.');
 
 });
   $('new-password-form')?.addEventListener('submit',async(e)=>{
@@ -930,6 +983,7 @@ $('manage-sellers-btn')?.addEventListener('click',()=>{
 
   message.textContent = 'Your password has been updated successfully.';
   message.className = 'message ok';
+  showToast('Password updated successfully.');
 
   $('new-password').value = '';
   $('confirm-new-password').value = '';
@@ -940,7 +994,7 @@ document.querySelectorAll('[data-page]').forEach(b=>{
 });
 
 $('auth-nav').addEventListener('click',()=>{
-  showPage(currentUser?'account':'auth');
+  showPage(!currentUser?'auth':currentProfile?.role==='admin'?'admin':currentProfile?.role==='seller'?'seller':'account');
 });
 
 const menuToggle = $('menu-toggle');
@@ -974,9 +1028,17 @@ $('header-search').addEventListener('input',()=>{
 });
 
 function updateAuthNav(){
-  $('auth-nav').textContent = currentUser?'Account':'Login';
+  $('auth-nav').textContent = currentUser?'My Dashboard':'Login';
   const accountLabel = $('header-account-label');
   if(accountLabel) accountLabel.textContent = currentUser?'Account':'Login';
+
+  // Approved sellers get a direct link labelled Sellers Dashboard.
+  const sellerButton = document.querySelector('#main-nav [data-page="seller"]');
+  if(sellerButton){
+    sellerButton.textContent = currentUser && currentProfile?.role === 'seller'
+      ? 'Sellers Dashboard'
+      : 'Sell on CheapMart';
+  }
 
   const adminButton = $('admin-nav');
 
@@ -1158,6 +1220,7 @@ window.saveCheapMartCategory = async function(id){
   if(error) return alert('Could not update category: '+error.message);
   await refreshCategoryData();
   message('admin-category-message','Category updated successfully.',true);
+  showToast('Category updated successfully.');
 };
 
 window.toggleCheapMartCategory = async function(id,active){
@@ -1173,6 +1236,7 @@ window.toggleCheapMartCategory = async function(id,active){
   await refreshCategoryData();
   await loadProducts();
   message('admin-category-message','Category status updated.',true);
+  showToast('Category status updated.');
 };
 
 $('admin-category-form').addEventListener('submit',async e=>{
@@ -1195,6 +1259,7 @@ $('admin-category-form').addEventListener('submit',async e=>{
     $('admin-category-order').value='0';
     await refreshCategoryData();
     message('admin-category-message','Category created successfully.',true);
+    showToast('Category created successfully.');
   }catch(error){
     message('admin-category-message','Could not create category: '+error.message);
   }finally{
@@ -1207,6 +1272,7 @@ $('manage-categories-btn').addEventListener('click',loadAdminCategories);
 $('shop-category-filter').addEventListener('change',e=>{
   selectedShopCategory=e.target.value;
   renderProducts();
+  if(selectedShopCategory) showToast('Category filter applied.');
 });
 
 async function loadProducts(){
@@ -1358,7 +1424,10 @@ async function changeQuantity(productId,quantity){
       .eq('customer_id',currentUser.id)
       .eq('product_id',productId);
 
-    if(error)alert(error.message);
+    if(error){
+      alert(error.message);
+      return;
+    }
 
   }else{
     const {error} = await client
@@ -1367,10 +1436,14 @@ async function changeQuantity(productId,quantity){
       .eq('customer_id',currentUser.id)
       .eq('product_id',productId);
 
-    if(error)alert(error.message);
+    if(error){
+      alert(error.message);
+      return;
+    }
   }
 
   await loadCart();
+  showToast(quantity<=0 ? 'Item removed from cart.' : 'Cart quantity updated.');
   renderCart();
   renderCheckoutSummary();
 }
@@ -1576,6 +1649,7 @@ $('signup-form').addEventListener('submit',async e=>{
       : 'Account created. Check your email to confirm, then log in.',
     true
   );
+  showToast(data.session ? 'Account created successfully.' : 'Check your email to confirm your account.');
 });
 
 $('login-form').addEventListener('submit',async e=>{
@@ -1593,8 +1667,27 @@ $('login-form').addEventListener('submit',async e=>{
     return;
   }
 
+  // Load the user's role before choosing the correct dashboard.
+  const {data:{user},error:userError} = await client.auth.getUser();
+  if(userError){
+    message('login-message',userError.message);
+    return;
+  }
+
+  currentUser = user || currentUser;
+  await loadProfile();
+  updateAuthNav();
+
   message('login-message','Login successful.',true);
-  showPage('shop');
+  const dashboardPage = currentProfile?.role === 'admin'
+    ? 'admin'
+    : currentProfile?.role === 'seller'
+      ? 'seller'
+      : 'account';
+
+  const displayName = currentProfile?.full_name || currentUser.email?.split('@')[0] || 'there';
+  showToast('Welcome back, ' + displayName + '!');
+  showPage(dashboardPage);
 });
 
 async function loadProfile(){
@@ -1632,7 +1725,9 @@ async function loadAdminDashboard(){
   }
 
   $('admin-message').textContent =
-    'Welcome, Administrator. Your dashboard is ready.';
+    'Welcome back, ' + (currentProfile?.full_name || 'Administrator') + '. Your dashboard is ready.';
+  const adminWelcome = document.querySelector('#page-admin .panel h3');
+  if(adminWelcome) adminWelcome.textContent = 'Welcome back, ' + (currentProfile?.full_name || 'Administrator');
   $('admin-message').className = 'message ok';
 
     await loadAdminCommissionSummary();
@@ -1719,7 +1814,7 @@ async function loadSellerApplications(){
     return;
   }
 
-  alert(data);
+  showToast(String(data || 'Seller application updated.'));
   await loadSellerApplications();
 };
   
@@ -2052,7 +2147,7 @@ window.updateAdminOrder = async function(orderId){
     return;
   }
 
-  alert('Order updated successfully!');
+  showToast('Order updated successfully!');
 
   await loadAdminOrders();
 }; 
@@ -2083,6 +2178,79 @@ $('seller-application-form').addEventListener('submit',async e=>{
 
   $('seller-application-form').reset();
   message('application-message','Application submitted. We will review it.',true);
+  showToast('Seller application submitted.');
+});
+
+function openLogoutConfirmation(){
+  $('logout-confirm-modal')?.classList.add('open');
+  $('cancel-logout')?.focus();
+}
+function closeLogoutConfirmation(){
+  $('logout-confirm-modal')?.classList.remove('open');
+}
+$('cancel-logout')?.addEventListener('click',closeLogoutConfirmation);
+$('logout-confirm-modal')?.addEventListener('click',event=>{
+  if(event.target === $('logout-confirm-modal')) closeLogoutConfirmation();
+});
+$('confirm-logout')?.addEventListener('click',async()=>{
+  const button = $('confirm-logout');
+  button.disabled = true;
+  button.textContent = 'Logging out...';
+  const {error} = await client.auth.signOut();
+  button.disabled = false;
+  button.textContent = 'Log out';
+  if(error){ showToast(error.message,'error'); return; }
+  closeLogoutConfirmation();
+});
+
+async function loadNotifications(){
+  if(!currentUser){
+    $('notification-count').style.display='none';
+    $('notification-list').innerHTML='<p class="muted">Sign in to view notifications.</p>';
+    return;
+  }
+  const list=$('notification-list');
+  if(list) list.innerHTML='<p class="muted">Loading notifications...</p>';
+  const {data,error}=await client.from('notifications')
+    .select('id,title,message,link_page,is_read,created_at')
+    .eq('user_id',currentUser.id)
+    .order('created_at',{ascending:false})
+    .limit(20);
+  if(error){
+    if(list) list.innerHTML='<p class="muted">Notifications are not available yet. Please try again later.</p>';
+    const count=$('notification-count'); if(count)count.style.display='none';
+    return;
+  }
+  notificationCache=data||[];
+  const unread=notificationCache.filter(n=>!n.is_read).length;
+  const count=$('notification-count');
+  if(count){ count.textContent=unread>9?'9+':String(unread); count.style.display=unread?'inline-flex':'none'; }
+  if(!list)return;
+  if(!notificationCache.length){list.innerHTML='<p class="muted">You are all caught up. No notifications yet.</p>';return;}
+  list.innerHTML=notificationCache.map(n=>`<button type="button" class="notification-item ${n.is_read?'':'unread'}" data-notification-id="${escapeHtml(n.id)}" data-notification-page="${escapeHtml(n.link_page||'account')}"><strong>${escapeHtml(n.title)}</strong><span>${escapeHtml(n.message)}</span><br><small>${new Date(n.created_at).toLocaleString()}</small></button>`).join('');
+  list.querySelectorAll('[data-notification-id]').forEach(button=>button.addEventListener('click',async()=>{
+    const id=button.dataset.notificationId;
+    const page=button.dataset.notificationPage;
+    await client.from('notifications').update({is_read:true}).eq('id',id).eq('user_id',currentUser.id);
+    $('notification-panel').classList.add('hide');
+    notificationPanelOpen=false;
+    await loadNotifications();
+    if(['shop','cart','checkout','account','seller','admin'].includes(page)) showPage(page);
+  }));
+}
+$('header-notifications')?.addEventListener('click',async()=>{
+  if(!currentUser){showToast('Please log in to view notifications.','error');showPage('auth');return;}
+  notificationPanelOpen=!notificationPanelOpen;
+  $('notification-panel').classList.toggle('hide',!notificationPanelOpen);
+  if(notificationPanelOpen) await loadNotifications();
+});
+$('refresh-notifications')?.addEventListener('click',loadNotifications);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+    closeLogoutConfirmation();
+    $('notification-panel')?.classList.add('hide');
+    notificationPanelOpen=false;
+  }
 });
 
 async function loadAccount(){
@@ -2098,16 +2266,14 @@ async function loadAccount(){
   await loadProfile();
 
   $('account-status').innerHTML = `
+    <h3>Welcome back, ${escapeHtml(currentProfile?.full_name || currentUser.email.split('@')[0])}!</h3>
     <p><strong>${escapeHtml(currentProfile?.full_name||currentUser.email)}</strong></p>
     <p class="muted">${escapeHtml(currentUser.email)}</p>
     <p>Account type: <span class="pill">${escapeHtml(currentProfile?.role||'customer')}</span></p>
     <button class="btn secondary" id="logout-button" type="button">Log out</button>
   `;
 
-  $('logout-button').addEventListener('click',async()=>{
-    const {error} = await client.auth.signOut();
-    if(error)alert(error.message);
-  });
+  $('logout-button').addEventListener('click',()=>openLogoutConfirmation());
 
   const {data,error} = await client
     .from('orders')
@@ -2540,9 +2706,12 @@ async function loadSeller(){
   await loadProfile();
 
   const isSeller = currentProfile?.role==='seller';
+  const sellerHeading = document.querySelector('#page-seller h2');
+  if(sellerHeading) sellerHeading.textContent = isSeller ? 'Sellers Dashboard' : 'Sell on CheapMart';
+  const sellerName = escapeHtml(currentProfile?.full_name || 'Seller');
 
   $('seller-access').innerHTML = isSeller
-    ? '<span class="pill">Approved seller</span><p>You can upload products and manage delivery fees below.</p>'
+    ? '<span class="pill">Approved seller</span><p>Welcome back, <strong>' + sellerName + '</strong>. You can upload products and manage delivery fees below.</p>'
     : '<span class="pill">Customer account</span><p>Submit a seller application. Upload tools become available after your account is approved.</p>';
 
     $('seller-tools').classList.toggle('hide',!isSeller);
@@ -2556,6 +2725,10 @@ async function loadSeller(){
 
 // Close loadSeller() before registering form handlers.
 }
+
+$('product-category').addEventListener('change',()=>{
+  if($('product-category').value) showToast('Product category selected.');
+});
 
 $('seller-product-form').addEventListener('submit',async e=>{
 
@@ -2627,6 +2800,7 @@ $('seller-product-form').addEventListener('submit',async e=>{
     $('seller-product-form').reset();
 
     message('upload-message','Product uploaded successfully!',true);
+    showToast('Product uploaded successfully!');
 
     await loadProducts();
 await loadSellerProducts();
@@ -2670,6 +2844,7 @@ $('seller-delivery-form').addEventListener('submit',async e=>{
   }
 
   message('seller-delivery-message','Delivery fee saved successfully.',true);
+  showToast('Delivery fee saved successfully.');
   $('seller-delivery-fee').value = '';
 });
 
@@ -2696,11 +2871,20 @@ client.auth.onAuthStateChange((event,session)=>{
     }
 
     if(event === 'SIGNED_OUT'){
-      showPage('auth');
+      // After logout, return visitors to the public home/shop page.
+      closeLogoutConfirmation();
+      notificationCache=[];
+      $('notification-panel')?.classList.add('hide');
+      notificationPanelOpen=false;
+      showPage('shop');
 
       $('page-auth').querySelector('.two').classList.remove('hide');
       $('forgot-password-panel').classList.add('hide');
       $('new-password-panel').classList.add('hide');
+      showToast('You have been logged out.');
+    } else if(session && (event==='SIGNED_IN' || event==='TOKEN_REFRESHED' || event==='INITIAL_SESSION')) {
+      updateAuthNav();
+      await loadNotifications();
     }
 
   },0);
@@ -2790,7 +2974,7 @@ window.editSellerProduct = async function(id) {
     return;
   }
 
-  alert('Product updated successfully.');
+  showToast('Product updated successfully.');
   await loadSellerProducts();
   await loadProducts();
 };
@@ -2818,7 +3002,7 @@ window.toggleSellerProduct = async function(id, active) {
     return;
   }
 
-  alert('Product ' + (active ? 'activated' : 'deactivated') + ' successfully.');
+  showToast('Product ' + (active ? 'activated' : 'deactivated') + ' successfully.');
 
   await loadSellerProducts();
   await loadProducts();
