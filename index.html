@@ -2312,7 +2312,7 @@ async function loadAccount(){
 
   const {data,error} = await client
     .from('orders')
-    .select('id,total_amount,delivery_total,status,delivery_status,delivery_state,delivery_address,phone,created_at')
+    .select('id,total_amount,delivery_total,status,delivery_status,delivered_at,delivery_state,delivery_address,phone,created_at')
     .eq('customer_id',currentUser.id)
     .order('created_at',{ascending:false})
     .limit(30);
