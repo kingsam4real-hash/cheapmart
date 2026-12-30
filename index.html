@@ -148,32 +148,101 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
     border-radius:8px;
   }
 }
+
+/* CheapMart refreshed marketplace header and shopping layout */
+.top{display:block;padding:12px max(4%,calc((100% - 1200px)/2));position:relative;z-index:20}
+.top-row{min-height:54px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.top-actions{display:flex;align-items:center;gap:8px;justify-self:start}
+.header-action{border:1px solid #ffffff50;background:#ffffff16;color:#fff;border-radius:11px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-weight:750}
+.header-action span{font-size:19px;line-height:1}
+.header-action small{font-size:12px}
+.header-action b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:var(--lime);color:var(--dark)}
+.brand{border:0;background:transparent;justify-self:center;padding:0;cursor:pointer}
+.brand-logo{width:40px;height:40px}
+.menu-toggle{justify-self:end;border:1px solid #ffffff55;background:#ffffff16;color:#fff;border-radius:10px;width:42px;height:40px;font-size:22px;display:none}
+.nav{justify-content:center;margin:10px 0 12px}
+.header-search{display:flex;max-width:760px;margin:0 auto;gap:0;background:#fff;border-radius:12px;overflow:hidden;border:2px solid #fff}
+.header-search input{flex:1;min-width:0;border:0;outline:0;padding:12px 15px;color:var(--ink);background:#fff}
+.header-search button{border:0;background:var(--lime);color:var(--dark);font-weight:900;padding:0 20px}
+.hero{min-height:280px;padding:42px max(5%,calc((100% - 1120px)/2));}
+.hero p{font-size:16px;line-height:1.65}
+.hero .btn{background:var(--lime);color:var(--dark);padding:12px 20px}
+#page-shop>h2{font-size:25px;letter-spacing:-.5px}
+.toolbar{margin:14px 0 18px}
+.product{box-shadow:0 3px 14px #173d2510;transition:transform .18s ease,box-shadow .18s ease}
+.product:hover{transform:translateY(-3px);box-shadow:0 8px 22px #173d251a}
+.product img{height:190px;object-fit:contain;padding:8px;background:#fff}
+.product .pbody{padding:15px}
+.product .btn{width:100%}
+.panel{box-shadow:0 3px 14px #173d2508}
+@media(max-width:700px){
+  .top{padding:9px 3%}
+  .top-row{grid-template-columns:1fr auto 1fr;gap:4px}
+  .top-actions{gap:5px}
+  .header-action{padding:6px 8px;gap:4px;flex-direction:column;min-width:54px}
+  .header-action span{font-size:17px}
+  .header-action small{font-size:10px}
+  .brand{font-size:21px;gap:6px}
+  .brand-logo{width:34px;height:34px}
+  .menu-toggle{display:block;width:39px;height:38px}
+  .nav{display:none;flex-direction:column;align-items:stretch;width:100%;gap:6px;margin:10px 0}
+  .nav.open{display:flex}
+  .nav button{width:100%;text-align:left;padding:11px 13px;font-size:14px}
+  .header-search{margin-top:9px}
+  .header-search input{padding:11px 10px;font-size:13px}
+  .header-search button{padding:0 13px;font-size:13px}
+  .hero{padding:28px 5%;min-height:0}
+  .hero h1{font-size:32px}
+  .product img{height:165px}
+}
+@media(min-width:701px){
+  .top-row{grid-template-columns:auto 1fr auto}
+  .top-actions{order:1}
+  .brand{order:2;justify-self:center}
+  .menu-toggle{display:none}
+  .nav{display:flex!important}
+}
+
 </style>
 </head>
 
 <body>
 
 <header class="top">
-  <div class="brand">
-    <span class="brand-logo">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6" />
-        <circle cx="10" cy="20" r="1.5"/>
-        <circle cx="18" cy="20" r="1.5"/>
-      </svg>
-    </span>
-    Cheap<span>Mart</span>
-  </div>
-  <nav class="nav">
-    <button type="button" data-page="shop">Shop</button>
-    <button type="button" data-page="cart">
-      <span class="cart-icon">🛒</span>
-      Cart <span id="cart-count">0</span>
+  <div class="top-row">
+    <div class="top-actions">
+      <button class="header-action" type="button" id="header-account" aria-label="Open account" onclick="showPage(currentUser?'account':'auth')">
+        <span aria-hidden="true">♙</span><small id="header-account-label">Login</small>
+      </button>
+      <button class="header-action" type="button" id="header-cart" aria-label="Open cart" onclick="showPage('cart')">
+        <span aria-hidden="true">🛒</span><small>Cart <b id="header-cart-count">0</b></small>
+      </button>
+    </div>
+
+    <button class="brand" type="button" onclick="showPage('shop')" aria-label="CheapMart home">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6" />
+          <circle cx="10" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+        </svg>
+      </span>
+      Cheap<span>Mart</span>
     </button>
+
+    <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">☰</button>
+  </div>
+
+  <nav class="nav" id="main-nav">
+    <button type="button" data-page="shop">Shop</button>
     <button type="button" data-page="seller">Sell on CheapMart</button>
     <button type="button" id="admin-nav" data-page="admin" class="hide">Admin Dashboard</button>
     <button type="button" id="auth-nav">Login</button>
   </nav>
+
+  <form class="header-search" id="header-search-form" role="search">
+    <input id="header-search" type="search" placeholder="Search products, brands and more..." aria-label="Search CheapMart">
+    <button type="submit" aria-label="Search">Search</button>
+  </form>
 </header>
 
 <section class="hero">
@@ -829,8 +898,40 @@ $('auth-nav').addEventListener('click',()=>{
   showPage(currentUser?'account':'auth');
 });
 
+const menuToggle = $('menu-toggle');
+if(menuToggle){
+  menuToggle.addEventListener('click',()=>{
+    const nav = $('main-nav');
+    const isOpen = nav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded',String(isOpen));
+    menuToggle.textContent = isOpen?'✕':'☰';
+  });
+}
+document.querySelectorAll('#main-nav [data-page]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    $('main-nav').classList.remove('open');
+    if(menuToggle){
+      menuToggle.setAttribute('aria-expanded','false');
+      menuToggle.textContent='☰';
+    }
+  });
+});
+$('header-search-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  $('search').value = $('header-search').value.trim();
+  renderProducts();
+  showPage('shop');
+  $('search').focus();
+});
+$('header-search').addEventListener('input',()=>{
+  $('search').value = $('header-search').value;
+  renderProducts();
+});
+
 function updateAuthNav(){
   $('auth-nav').textContent = currentUser?'Account':'Login';
+  const accountLabel = $('header-account-label');
+  if(accountLabel) accountLabel.textContent = currentUser?'Account':'Login';
 
   const adminButton = $('admin-nav');
 
@@ -970,6 +1071,8 @@ async function loadCart(){
 }
 
 function updateCartCount(){
+  const headerCount = $('header-cart-count');
+  if(headerCount) headerCount.textContent = String(cart.reduce((sum,item)=>sum+Number(item.quantity||0),0));
   $('cart-count').textContent =
     cart.reduce((n,i)=>n+Number(i.quantity),0);
 }
