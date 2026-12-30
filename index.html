@@ -1041,11 +1041,9 @@ function updateAuthNav(){
 
   // Approved sellers get a direct link labelled Sellers Dashboard.
   const sellerButton = document.querySelector('#main-nav [data-page="seller"]');
-  if(sellerButton){
-    sellerButton.textContent = currentUser && currentProfile?.role === 'seller'
-      ? 'Sellers Dashboard'
-      : 'Sell on CheapMart';
-  }
+if(sellerButton){
+  sellerButton.textContent = 'Sell on CheapMart';
+}
 
   const adminButton = $('admin-nav');
 
