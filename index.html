@@ -2616,7 +2616,40 @@ ${deliveryStatus==='shipped' ? `
 
     emptyBox.style.display = visibleCount ? 'none' : 'block';
   }
+  document.querySelectorAll('[data-confirm-delivery]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      const orderId=button.dataset.confirmDelivery;
 
+      if(!confirm('Have you received this order? Confirming will mark it as delivered.')){
+        return;
+      }
+
+      button.disabled=true;
+      button.textContent='Confirming...';
+
+      const {data,error}=await client.rpc(
+        'customer_confirm_order_delivery',
+        {p_order_id:orderId}
+      );
+
+      if(error){
+        button.disabled=false;
+        button.textContent='Confirm Delivery';
+        alert('Unable to confirm delivery: '+error.message);
+        return;
+      }
+
+      if(data!==true){
+        button.disabled=false;
+        button.textContent='Confirm Delivery';
+        alert('This order cannot be confirmed yet. Please refresh your orders.');
+        return;
+      }
+
+      alert('Delivery confirmed successfully. Thank you for shopping with CheapMart!');
+      await loadAccount();
+    });
+  });
   document.querySelectorAll('[data-order-filter]').forEach(button=>{
     button.addEventListener('click',()=>{
       activeFilter = button.dataset.orderFilter;
