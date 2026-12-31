@@ -2880,21 +2880,32 @@ async function loadSellerOrders(){
       });
     });
 
-    const entries = Array.from(grouped.values()).sort((a,b)=>
-      new Date(b.order.created_at||0)-new Date(a.order.created_at||0)
-    );
+    // Keep unpaid and cancelled orders out of the seller shipment queue.
+    // Delivered orders remain visible for reference, but are read-only.
+    const entries = Array.from(grouped.values())
+      .filter(({order})=>{
+        const status = String(order.status||'').toLowerCase().trim();
+        return status !== 'pending_payment' && status !== 'cancelled';
+      })
+      .sort((a,b)=>
+        new Date(b.order.created_at||0)-new Date(a.order.created_at||0)
+      );
 
     if(!entries.length){
-      box.innerHTML = '<p class="muted">No customer orders are currently visible to this seller account.</p>';
+      box.innerHTML = '<p class="muted">No paid or active customer orders need shipment attention right now. Unpaid and cancelled orders are hidden from this list.</p>';
       return;
     }
 
-    box.innerHTML = entries.map(({order,items:orderProducts})=>{
+    box.innerHTML =
+      '<p class="muted">Showing paid, active and completed orders. Unpaid and cancelled orders are hidden.</p>' +
+      entries.map(({order,items:orderProducts})=>{
       const shipment = shipmentMap.get(order.id);
-      const orderStatus = String(order.status||'').toLowerCase();
-      const shipmentStatus = String(shipment?.status||'').toLowerCase();
-      const canCreate = !shipment && orderStatus==='paid';
-      const canShip = !!shipment && shipmentStatus==='processing';
+      const orderStatus = String(order.status||'').toLowerCase().trim();
+      const deliveryStatus = String(order.delivery_status||'').toLowerCase().trim();
+      const shipmentStatus = String(shipment?.status||'').toLowerCase().trim();
+      const isDelivered = orderStatus==='delivered' || deliveryStatus==='delivered';
+      const canCreate = !isDelivered && !shipment && orderStatus==='paid';
+      const canShip = !isDelivered && !!shipment && shipmentStatus==='processing';
       const itemsTotal = orderProducts.reduce((sum,item)=>
         sum + Number(item.quantity||0)*Number(item.unit_price||0),0
       );
@@ -2925,7 +2936,8 @@ async function loadSellerOrders(){
             ` : '<p class="muted">No shipment has been created for your products in this order.</p>'}
             ${canCreate?`<button class="btn" type="button" onclick="sellerCreateShipment('${escapeHtml(order.id)}')">Create Shipment</button>`:''}
             ${canShip?`<button class="btn" type="button" onclick="sellerMarkShipped('${escapeHtml(shipment.id)}')">Mark as Shipped</button>`:''}
-            ${!canCreate && !canShip && !shipment?'<p class="muted">Shipment can be created after the order is marked as paid.</p>':''}
+            ${isDelivered?'<p class="message ok">This order is already delivered. Shipment actions are closed.</p>':''}
+            ${!isDelivered && !canCreate && !canShip && !shipment && orderStatus!=='paid'?'<p class="muted">Shipment actions become available after payment is confirmed.</p>':''}
             ${shipment && shipmentStatus==='shipped'?'<p class="message ok">You have marked this shipment as shipped.</p>':''}
           </div>
         </details>
