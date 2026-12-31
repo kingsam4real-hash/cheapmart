@@ -220,6 +220,14 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
   .menu-toggle{display:none}
   .nav{display:flex!important}
 }
+.cart-action .cart-icon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:27px}
+.cart-action .cart-icon-wrap svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cart-action .cart-count-badge{position:absolute;top:-7px;right:-9px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border:2px solid var(--green);border-radius:20px;background:var(--lime);color:var(--dark);font-size:11px;font-weight:900;line-height:1;box-shadow:0 2px 5px #0003}
+.menu-toggle:focus-visible,.header-action:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@media(max-width:700px){
+  .menu-toggle{width:44px;height:42px;margin-right:10px;border:2px solid #fff;background:#ffffff24;border-radius:12px;font-size:24px;line-height:1;box-shadow:0 2px 8px #0003}
+  .cart-action .cart-count-badge{top:-8px;right:-10px}
+}
 
 </style>
 </head>
@@ -232,8 +240,15 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
       <button class="header-action" type="button" id="header-account" aria-label="Open account" onclick="openCheapMartAccount()">
         <span aria-hidden="true">♙</span><small id="header-account-label">Login</small>
       </button>
-      <button class="header-action" type="button" id="header-cart" aria-label="Open cart" onclick="showPage('cart')">
-        <span aria-hidden="true">🛒</span><small>Cart <b id="header-cart-count">0</b></small>
+      <button class="header-action cart-action" type="button" id="header-cart" aria-label="Open cart" onclick="showPage('cart')">
+        <span class="cart-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M3 3h2l2.1 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6"/>
+            <circle cx="10" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+          </svg>
+          <b id="header-cart-count" class="cart-count-badge">0</b>
+        </span>
+        <small>Cart</small>
       </button>
       <button class="header-action" type="button" id="header-notifications" aria-label="Notifications" title="Notifications">
         <span aria-hidden="true">🔔</span><small>Alerts <b id="notification-count">0</b></small>
@@ -524,7 +539,17 @@ footer{background:#103e28;color:#dcece2;padding:25px 5%;margin-top:40px;text-ali
         <div id="seller-delivery-message" class="message"></div>
       </form>
     </div>
-      <div class="panel">
+      <div class="panel" id="seller-orders-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <h3 style="margin:0;">My Customer Orders</h3>
+        <button class="btn secondary" type="button" onclick="loadSellerOrders()">Refresh Orders</button>
+      </div>
+      <p class="muted">Orders containing your products appear here. Create a shipment for paid orders, then mark it shipped when dispatched.</p>
+      <div id="seller-orders-message" class="message"></div>
+      <div id="seller-orders-list"><p class="muted">Your customer orders will appear here.</p></div>
+    </div>
+
+    <div class="panel">
       <h3>My Products</h3>
       <div id="seller-products">
   <p class="muted">Your products will appear here.</p>
@@ -2780,6 +2805,179 @@ async function loadSellerEarnings(){
     : '';
 }
 
+async function loadSellerOrders(){
+  const box = $('seller-orders-list');
+  const statusBox = $('seller-orders-message');
+
+  if(!box || !statusBox) return;
+  if(!currentUser || currentProfile?.role !== 'seller'){
+    box.innerHTML = '<p class="muted">Sign in with an approved seller account to view orders.</p>';
+    return;
+  }
+
+  const sellerId = currentUser.id;
+  box.innerHTML = '<p class="muted">Loading your customer orders...</p>';
+  statusBox.textContent = '';
+  statusBox.className = 'message';
+
+  try{
+    // Start with this seller's own products so only their order items are requested.
+    const {data: sellerProducts, error: productError} = await client
+      .from('products')
+      .select('id,name')
+      .eq('seller_id', sellerId);
+
+    if(productError) throw productError;
+
+    const productMap = new Map((sellerProducts||[]).map(p=>[p.id,p.name]));
+    const productIds = Array.from(productMap.keys());
+
+    if(!productIds.length){
+      box.innerHTML = '<p class="muted">You have no products yet, so no customer orders can be shown.</p>';
+      return;
+    }
+
+    const {data: orderItems, error: itemError} = await client
+      .from('order_items')
+      .select('id,order_id,product_id,quantity,unit_price')
+      .in('product_id', productIds);
+
+    if(itemError) throw itemError;
+
+    const items = orderItems||[];
+    const orderIds = Array.from(new Set(items.map(item=>item.order_id).filter(Boolean)));
+
+    if(!orderIds.length){
+      box.innerHTML = '<p class="muted">No customer orders for your products yet.</p>';
+      return;
+    }
+
+    const [{data: orders, error: ordersError}, {data: shipments, error: shipmentError}] = await Promise.all([
+      client.from('orders')
+        .select('id,status,delivery_status,delivery_state,delivery_address,phone,created_at')
+        .in('id', orderIds)
+        .order('created_at',{ascending:false}),
+      client.from('seller_shipments')
+        .select('id,order_id,status,shipped_at')
+        .eq('seller_id', sellerId)
+        .in('order_id', orderIds)
+    ]);
+
+    if(ordersError) throw ordersError;
+    if(shipmentError) throw shipmentError;
+
+    const shipmentMap = new Map((shipments||[]).map(row=>[row.order_id,row]));
+    const orderMap = new Map((orders||[]).map(order=>[order.id,order]));
+    const grouped = new Map();
+
+    items.forEach(item=>{
+      const order = orderMap.get(item.order_id);
+      if(!order) return;
+      if(!grouped.has(order.id)) grouped.set(order.id,{order,items:[]});
+      grouped.get(order.id).items.push({
+        ...item,
+        product_name:productMap.get(item.product_id)||'Your product'
+      });
+    });
+
+    const entries = Array.from(grouped.values()).sort((a,b)=>
+      new Date(b.order.created_at||0)-new Date(a.order.created_at||0)
+    );
+
+    if(!entries.length){
+      box.innerHTML = '<p class="muted">No customer orders are currently visible to this seller account.</p>';
+      return;
+    }
+
+    box.innerHTML = entries.map(({order,items:orderProducts})=>{
+      const shipment = shipmentMap.get(order.id);
+      const orderStatus = String(order.status||'').toLowerCase();
+      const shipmentStatus = String(shipment?.status||'').toLowerCase();
+      const canCreate = !shipment && orderStatus==='paid';
+      const canShip = !!shipment && shipmentStatus==='processing';
+      const itemsTotal = orderProducts.reduce((sum,item)=>
+        sum + Number(item.quantity||0)*Number(item.unit_price||0),0
+      );
+
+      return `
+        <details class="seller-order-card" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fff;">
+          <summary style="cursor:pointer;font-weight:800;">
+            Order #${escapeHtml(String(order.id).slice(0,8))} · ${money(itemsTotal)}
+            <span class="pill" style="margin-left:6px;">${escapeHtml(order.status||'unknown')}</span>
+          </summary>
+          <div style="padding-top:12px;">
+            <p><strong>Order date:</strong> ${escapeHtml(order.created_at?new Date(order.created_at).toLocaleString():'Not available')}</p>
+            <p><strong>Customer phone:</strong> ${escapeHtml(order.phone||'Not provided')}</p>
+            <p><strong>Delivery address:</strong> ${escapeHtml(order.delivery_address||'Not provided')}</p>
+            <p><strong>Delivery state:</strong> ${escapeHtml(order.delivery_state||'Not set')}</p>
+            <p><strong>Delivery progress:</strong> ${escapeHtml(order.delivery_status||'Pending')}</p>
+            <strong>Your products in this order</strong>
+            ${orderProducts.map(item=>`
+              <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);">
+                <span>${escapeHtml(item.product_name)} × ${Number(item.quantity||0)}</span>
+                <strong>${money(Number(item.quantity||0)*Number(item.unit_price||0))}</strong>
+              </div>
+            `).join('')}
+            <p><strong>Your item subtotal:</strong> ${money(itemsTotal)}</p>
+            ${shipment ? `
+              <p><strong>Shipment status:</strong> ${escapeHtml(shipment.status||'processing')}</p>
+              ${shipment.shipped_at?`<p><strong>Marked shipped:</strong> ${escapeHtml(new Date(shipment.shipped_at).toLocaleString())}</p>`:''}
+            ` : '<p class="muted">No shipment has been created for your products in this order.</p>'}
+            ${canCreate?`<button class="btn" type="button" onclick="sellerCreateShipment('${escapeHtml(order.id)}')">Create Shipment</button>`:''}
+            ${canShip?`<button class="btn" type="button" onclick="sellerMarkShipped('${escapeHtml(shipment.id)}')">Mark as Shipped</button>`:''}
+            ${!canCreate && !canShip && !shipment?'<p class="muted">Shipment can be created after the order is marked as paid.</p>':''}
+            ${shipment && shipmentStatus==='shipped'?'<p class="message ok">You have marked this shipment as shipped.</p>':''}
+          </div>
+        </details>
+      `;
+    }).join('');
+
+  }catch(error){
+    console.error('Seller orders loading error:',error);
+    box.innerHTML = '<p class="message error">Unable to load seller orders: ' + escapeHtml(error.message||'Please try again.') + '</p>';
+  }
+}
+
+window.loadSellerOrders = loadSellerOrders;
+
+window.sellerCreateShipment = async function(orderId){
+  if(!currentUser || currentProfile?.role!=='seller'){
+    showToast('Approved seller access is required.','error');
+    return;
+  }
+
+  const {data,error} = await client.rpc('seller_create_shipment',{
+    p_order_id:orderId
+  });
+
+  if(error){
+    showToast('Could not create shipment: '+error.message,'error');
+    return;
+  }
+
+  showToast('Shipment created successfully.');
+  await loadSellerOrders();
+};
+
+window.sellerMarkShipped = async function(shipmentId){
+  if(!currentUser || currentProfile?.role!=='seller'){
+    showToast('Approved seller access is required.','error');
+    return;
+  }
+
+  const {data,error} = await client.rpc('seller_mark_shipped',{
+    p_shipment_id:shipmentId
+  });
+
+  if(error){
+    showToast('Could not update shipment: '+error.message,'error');
+    return;
+  }
+
+  showToast('Shipment marked as shipped.');
+  await loadSellerOrders();
+};
+
 async function loadSeller(){
   const access = $('seller-access');
   const tools = $('seller-tools');
@@ -2842,6 +3040,7 @@ async function loadSeller(){
     message('upload-message','Unable to load categories: ' + error.message);
   }
   await loadSellerProducts();
+  await loadSellerOrders();
   await loadSellerEarnings();
 }
 
@@ -2973,6 +3172,8 @@ function clearPrivateViews(){
   cart = [];
   updateCartCount();
   $('seller-products').innerHTML = '<p class="muted">Your products will appear here.</p>';
+  $('seller-orders-list').innerHTML = '<p class="muted">Your customer orders will appear here.</p>';
+  $('seller-orders-message').textContent = '';
   $('seller-earnings-history').innerHTML = '';
   $('seller-earnings-message').textContent = 'Your earnings will appear here.';
   ['total-sales','total-earnings','pending-earnings','available-earnings']
